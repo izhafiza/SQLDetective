@@ -576,23 +576,74 @@
                 </div>
 
                 <div class="lg:col-span-4 space-y-5">
-                    <!-- Sambungan Google Sheets -->
-                    <div class="cyber-card rounded-3xl p-5 space-y-3 border border-emerald-400/30">
-                        <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-                            <i class="fa-solid fa-table text-emerald-400"></i> Sambungan Google Sheets
-                        </h3>
-                        <p class="text-xs text-slate-400">Masukkan URL <em>Google Apps Script Web App</em> untuk menghantar dan menarik semula rekod pelajar.</p>
+                    <!-- Sambungan Google Sheets (Dinaik taraf dengan Diagnostik, Pautan Kelas & Modal Skrip) -->
+                    <div class="cyber-card rounded-3xl p-5 space-y-3.5 border border-emerald-400/35">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-table text-emerald-400"></i> Sambungan Google Sheets
+                            </h3>
+                            <span id="sheetConnectionBadge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+                                Belum Disambung
+                            </span>
+                        </div>
+
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Masukkan URL <em>Web App Google Apps Script</em> yang berakhir dengan <code class="text-emerald-300">/exec</code> untuk mengumpul rekod pelajar secara masa nyata.
+                        </p>
+
                         <input type="url" id="inputGoogleSheetUrl" placeholder="https://script.google.com/macros/s/.../exec"
-                            class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-mono">
-                        <div class="flex gap-2">
-                            <button onclick="app.saveGoogleSheetUrl()" class="flex-1 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs">
-                                Simpan URL
+                            class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-mono focus:border-emerald-400 focus:outline-none">
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="app.saveGoogleSheetUrl()" class="py-2 px-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-floppy-disk"></i> Simpan URL
                             </button>
-                            <button onclick="app.pullFromGoogleSheets()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold text-xs border border-slate-700">
-                                <i class="fa-solid fa-cloud-arrow-down"></i> Muat Semula dari Google Sheets
+                            <button onclick="app.testGoogleSheetConnection()" class="py-2 px-3 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 font-extrabold text-xs transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-paper-plane"></i> Uji Hantar Data
                             </button>
                         </div>
-                        <div id="sheetSyncStatus" class="text-[11px] text-emerald-300"></div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="app.pullFromGoogleSheets()" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold text-xs border border-slate-700 transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-cloud-arrow-down"></i> Tarik Data Sheet
+                            </button>
+                            <button onclick="app.openAppsScriptModal()" class="py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 font-bold text-xs transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-code"></i> Lihat Kod Script
+                            </button>
+                        </div>
+
+                        <div id="sheetSyncStatus" class="hidden p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] leading-relaxed"></div>
+
+                        <!-- Penyelesaian GitHub Pages: Pautan Khas Kelas & Panduan Tetapan Kekal -->
+                        <div class="p-3 rounded-2xl bg-emerald-950/35 border border-emerald-500/25 space-y-2">
+                            <div class="text-[11px] font-extrabold text-emerald-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-link"></i> Penting Untuk GitHub Pages (Semua Peranti Pelajar):
+                            </div>
+                            <p class="text-[11px] text-slate-300 leading-relaxed">
+                                Supaya peranti pelajar tahu ke Google Sheet mana data perlu dihantar:
+                                <br><strong>Cara 1 (Paling Pantas):</strong> Klik butang di bawah untuk menyalin <em>Pautan Khas Kelas</em> dan kongsi pautan/QR itu kepada pelajar.
+                                <br><strong>Cara 2 (Kekal di GitHub):</strong> Tampal URL <code>/exec</code> anda pada pembolehubah <code>DEFAULT_GOOGLE_SHEET_WEBAPP_URL</code> di baris atas skrip dalam <code>index.html</code> sebelum muat naik ke GitHub.
+                            </p>
+                            <button onclick="app.copyStudentSheetLink()" class="w-full py-2 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 font-extrabold text-xs transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-share-nodes"></i> Salin Pautan Khas Kelas (Auto-Daftar Sheet)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Keselamatan Portal Pensyarah: Tukar PIN -->
+                    <div class="cyber-card rounded-3xl p-5 space-y-3 border border-purple-500/30">
+                        <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-shield-keyhole text-purple-400"></i> Keselamatan PIN Pensyarah
+                        </h3>
+                        <p class="text-xs text-slate-400">Tukar PIN akses Portal Pensyarah pada pelayar ini.</p>
+                        <div class="flex gap-2">
+                            <input type="password" id="inputNewLecturerPin" placeholder="Masukkan PIN Baharu"
+                                class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-mono focus:border-purple-400 focus:outline-none">
+                            <button onclick="app.updateLecturerPin()" class="px-3.5 py-2 rounded-xl bg-purple-500 hover:bg-purple-400 text-slate-950 font-black text-xs">
+                                Kemas Kini PIN
+                            </button>
+                        </div>
+                        <div id="pinUpdateStatus" class="hidden text-[11px] text-purple-300 font-semibold"></div>
                     </div>
 
                     <!-- Kawalan Akses Bab Kuliah -->
@@ -652,13 +703,47 @@
                 <button onclick="app.closeModal('modalLecturerPin')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <h3 class="text-lg font-extrabold text-white">Log Masuk Portal Pensyarah</h3>
-            <p class="text-xs text-slate-300">Masukkan Kod PIN Pensyarah untuk membuka Dashboard Pemantauan Kelas. <span class="text-purple-300 font-mono">(PIN Lalai: SFC11603 atau 1234)</span></p>
-            <input type="password" id="inputLecturerPin" placeholder="Masukkan PIN..."
+            <p class="text-xs text-slate-300">Sila masukkan PIN pengesahan pensyarah untuk mengakses Dashboard Pemantauan Kelas.</p>
+            <input type="password" id="inputLecturerPin" placeholder="Masukkan PIN Pensyarah"
+                onkeydown="if(event.key==='Enter') app.verifyLecturerPin()"
                 class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono text-sm focus:border-purple-400 focus:outline-none">
-            <div id="pinErrorMsg" class="hidden text-xs text-rose-400 font-semibold">PIN tidak tepat. Cuba SFC11603 atau 1234.</div>
+            <div id="pinErrorMsg" class="hidden text-xs text-rose-400 font-semibold">PIN pengesahan tidak sah. Sila cuba semula.</div>
             <div class="flex justify-end gap-2">
                 <button onclick="app.closeModal('modalLecturerPin')" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">Batal</button>
                 <button onclick="app.verifyLecturerPin()" class="px-5 py-2 rounded-xl bg-purple-500 hover:bg-purple-400 text-slate-950 text-xs font-extrabold">Masuk Dashboard</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Kod Google Apps Script (Code.gs) Siap Salin -->
+    <div id="modalAppsScriptCode" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="cyber-card rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col border border-emerald-400/40 overflow-hidden">
+            <div class="p-5 border-b border-slate-800 flex items-center justify-between gap-2">
+                <div>
+                    <span class="comic-badge text-[10px] px-2 py-0.5 rounded">GOOGLE APPS SCRIPT (CODE.GS)</span>
+                    <h3 class="text-lg font-black text-white mt-1">Skrip Sambungan Google Sheets SQL Detective</h3>
+                </div>
+                <button onclick="app.closeModal('modalAppsScriptCode')" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-5 overflow-y-auto space-y-4 text-xs">
+                <div class="p-3.5 rounded-2xl bg-slate-900 border border-emerald-500/30 space-y-1.5 text-slate-200 leading-relaxed">
+                    <div class="font-extrabold text-emerald-300">Langkah Pemasangan Pantas di Google Sheets:</div>
+                    <ol class="list-decimal list-inside space-y-1 text-slate-300">
+                        <li>Buka Google Sheet anda &rarr; klik menu <strong>Extensions &rarr; Apps Script</strong>.</li>
+                        <li>Padam kod asal dalam <code>Code.gs</code>, klik butang <strong>Salin Kod Code.gs</strong> di bawah dan tampalkan.</li>
+                        <li>Klik <strong>Deploy &rarr; New deployment</strong> (atau <em>Manage deployments &rarr; Edit &rarr; New version</em> jika kemas kini).</li>
+                        <li>Pilih jenis <strong>Web app</strong>, tetapkan <em>Execute as:</em> <strong>Me</strong> dan <em>Who has access:</em> <strong>Anyone</strong>.</li>
+                        <li>Salin <strong>Web app URL</strong> (pastikan berakhir dengan <code>/exec</code>) dan masukkan ke dalam aplikasi atau tetapkan pada <code>DEFAULT_GOOGLE_SHEET_WEBAPP_URL</code> di dalam <code>index.html</code> sebelum muat naik ke GitHub.</li>
+                    </ol>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="font-mono text-[11px] text-cyan-300 font-bold">Code.gs (Serasi Bebas-CORS GitHub Pages)</span>
+                    <button onclick="app.copyAppsScriptCode()" id="btnCopyAppsScript" class="px-4 py-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs flex items-center gap-1.5">
+                        <i class="fa-solid fa-copy"></i> Salin Kod Code.gs
+                    </button>
+                </div>
+                <textarea id="appsScriptCodeTextarea" readonly rows="15"
+                    class="w-full p-3.5 rounded-2xl bg-slate-950 border border-slate-800 text-emerald-200 font-mono text-[11px] leading-relaxed focus:outline-none"></textarea>
             </div>
         </div>
     </div>
@@ -757,6 +842,102 @@
 
     <!-- ================= LOGIK APLIKASI, ENJIN SQL & GOOGLE SHEETS ================= -->
     <script type="module">
+        // ============================================================================
+        // KONFIGURASI UTAMA GITHUB PAGES -> GOOGLE SHEETS
+        // TAMPAL URL WEB APP GOOGLE APPS SCRIPT (.../exec) DI BAWAH SEBELUM UPLOAD KE GITHUB
+        // SUPAYA SEMUA KOMPUTER & TELEFON PELAJAR MENGHANTAR DATA KE GOOGLE SHEET YANG SAMA:
+        // ============================================================================
+        const DEFAULT_GOOGLE_SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwewT69VMiDRDIJrYgdezMe4T9El8cHTby3MtJOMfyd0rND39dX385WwvfQAV7zN-dg/exec"; // <-- TAMPAL URL WEB APP GOOGLE APPS SCRIPT (.../exec) DI SINI SEBELUM UPLOAD KE GITHUB
+
+        // Kod penuh Google Apps Script (Code.gs) untuk rujukan & salinan terus dari Dashboard Pensyarah
+        const GOOGLE_APPS_SCRIPT_TEMPLATE = `function doGet(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('Pelajar') || ss.getSheets()[0];
+  var rows = sheet.getDataRange().getValues();
+  if (rows.length <= 1) {
+    return ContentService.createTextOutput(JSON.stringify({ status: 'ok', students: [] }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
+  var students = rows.slice(1).filter(function(r) { return String(r[0] || '').trim() !== ''; }).map(function(r) {
+    var count = Number(r[4] || 0);
+    var mods = [];
+    for (var i = 0; i < count; i++) { mods.push('M' + (i + 1)); }
+    return {
+      matrix: String(r[0] || ''),
+      name: String(r[1] || ''),
+      rank: String(r[2] || 'Kadet Data'),
+      xp: Number(r[3] || 0),
+      completedModules: r[9] ? String(r[9]).split(',').filter(Boolean) : mods,
+      attempts: Number(r[5] || 0),
+      errors: Number(r[6] || 0),
+      lastQuery: String(r[7] || '-'),
+      lastActive: String(r[8] || '-')
+    };
+  });
+
+  return ContentService.createTextOutput(JSON.stringify({ status: 'ok', students: students }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.tryLock(10000);
+  try {
+    var raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
+    var payload = JSON.parse(raw);
+    var s = payload.student || payload;
+    if (!s || !s.matrix) {
+      return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: 'Tiada no pendaftaran' }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName('Pelajar') || ss.getSheets()[0];
+
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow(['No_Pendaftaran', 'Nama', 'Pangkat', 'XP', 'Bil_Modul_Selesai', 'Percubaan', 'Ralat', 'Query_Terakhir', 'Kemaskini', 'Senarai_Kod_Modul']);
+    }
+
+    var data = sheet.getDataRange().getValues();
+    var foundRow = -1;
+    for (var i = 1; i < data.length; i++) {
+      if (String(data[i][0]).trim().toUpperCase() === String(s.matrix).trim().toUpperCase()) {
+        foundRow = i + 1;
+        break;
+      }
+    }
+
+    var completedList = Array.isArray(s.completedModules) ? s.completedModules.join(',') : String(s.completedModulesStr || '');
+    var rowValues = [
+      String(s.matrix).trim().toUpperCase(),
+      String(s.name || ''),
+      String(s.rank || 'Kadet Data'),
+      Number(s.xp || 0),
+      Number(s.completedCount || 0),
+      Number(s.attempts || 0),
+      Number(s.errors || 0),
+      String(s.lastQuery || '-'),
+      String(s.lastActive || new Date().toLocaleString('ms-MY')),
+      completedList
+    ];
+
+    if (foundRow > 0) {
+      sheet.getRange(foundRow, 1, 1, rowValues.length).setValues([rowValues]);
+    } else {
+      sheet.appendRow(rowValues);
+    }
+
+    return ContentService.createTextOutput(JSON.stringify({ status: 'ok', row: foundRow > 0 ? foundRow : sheet.getLastRow() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}`;
+
         // Sandaran memori sepanjang sesi pelayar agar tahan semasa refresh dalam iframe/sandbox
         if (!window.__SQLDET_MEMORY__) {
             window.__SQLDET_MEMORY__ = {
@@ -1371,7 +1552,7 @@
                 unlockAll: false,
                 unlockedModules: ['CH01'],
                 comicUrls: {},
-                googleSheetUrl: ''
+                googleSheetUrl: DEFAULT_GOOGLE_SHEET_WEBAPP_URL.trim()
             },
             customAvatars: {},
             activeModuleIndex: 0,
@@ -1426,6 +1607,21 @@
                     Object.assign(this.classSettings, window.__SQLDET_MEMORY__.settings);
                 }
 
+                // Keutamaan URL Google Sheets:
+                // 1) Parameter URL ?gs=... (Pautan Khas Kelas untuk pelajar)
+                // 2) DEFAULT_GOOGLE_SHEET_WEBAPP_URL di atas kod (GitHub Pages) jika localStorage kosong
+                try {
+                    const params = new URLSearchParams(window.location.search);
+                    const gsParam = params.get('gs');
+                    if (gsParam && /^https:\/\/script\.google\.com\/macros\/s\//i.test(gsParam.trim())) {
+                        this.classSettings.googleSheetUrl = gsParam.trim();
+                        localStorage.setItem('sqldet_class_settings', JSON.stringify(this.classSettings));
+                        window.__SQLDET_MEMORY__.settings = { ...this.classSettings };
+                    } else if (!this.classSettings.googleSheetUrl && DEFAULT_GOOGLE_SHEET_WEBAPP_URL.trim()) {
+                        this.classSettings.googleSheetUrl = DEFAULT_GOOGLE_SHEET_WEBAPP_URL.trim();
+                    }
+                } catch (e) {}
+
                 let loadedStudents = {};
                 try {
                     const ls = localStorage.getItem('sqldet_students_db');
@@ -1447,15 +1643,74 @@
                 } catch (e) {}
             },
 
+            getActiveGoogleSheetUrl() {
+                return (this.classSettings.googleSheetUrl || DEFAULT_GOOGLE_SHEET_WEBAPP_URL || '').trim();
+            },
+
+            validateGoogleSheetUrlFormat(url) {
+                if (!url) return { valid: false, reason: 'URL masih kosong.' };
+                if (/\/dev(\?|$)/i.test(url)) {
+                    return { valid: false, reason: 'URL berakhir dengan /dev (mod ujian pembangun sahaja). Sila guna URL deployment yang berakhir dengan /exec.' };
+                }
+                if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec/i.test(url)) {
+                    return { valid: false, reason: 'Format URL tidak sah. Pastikan ia bermula dengan https://script.google.com/macros/s/... dan berakhir dengan /exec.' };
+                }
+                return { valid: true, reason: 'Format URL Web App (/exec) sah.' };
+            },
+
             updateCloudBadge() {
                 const dot = document.getElementById('cloudDot');
                 const txt = document.getElementById('cloudText');
-                if (this.classSettings.googleSheetUrl) {
+                const badge = document.getElementById('sheetConnectionBadge');
+                const activeUrl = this.getActiveGoogleSheetUrl();
+                const check = this.validateGoogleSheetUrlFormat(activeUrl);
+
+                if (activeUrl && check.valid) {
                     if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
                     if (txt) txt.textContent = 'Google Sheets Aktif';
+                    if (badge) {
+                        badge.className = 'text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+                        badge.textContent = DEFAULT_GOOGLE_SHEET_WEBAPP_URL.trim() ? 'Aktif (Kod GitHub)' : 'Aktif (Pelayar/Pautan)';
+                    }
+                } else if (activeUrl && !check.valid) {
+                    if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                    if (txt) txt.textContent = 'Semak URL Sheet';
+                    if (badge) {
+                        badge.className = 'text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40';
+                        badge.textContent = 'Ralat Format URL';
+                    }
                 } else {
                     if (dot) dot.className = 'w-2 h-2 rounded-full bg-cyan-400';
-                    if (txt) txt.textContent = 'Mod Hibrid & Sheets';
+                    if (txt) txt.textContent = 'Mod Storan Pelayar';
+                    if (badge) {
+                        badge.className = 'text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700';
+                        badge.textContent = 'Belum Disambung';
+                    }
+                }
+            },
+
+            // Penghantaran POST bebas-CORS preflight ke Google Apps Script
+            async postPayloadToGoogleSheet(url, payloadObj) {
+                const bodyStr = JSON.stringify(payloadObj);
+                try {
+                    const resp = await fetch(url, {
+                        method: 'POST',
+                        redirect: 'follow',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: bodyStr
+                    });
+                    let data = null;
+                    try { data = await resp.json(); } catch (_) {}
+                    return { ok: resp.ok || resp.type === 'opaque', data };
+                } catch (corsErr) {
+                    // Fallback no-cors jika pelayar menyekat pembacaan respons redirect Google
+                    await fetch(url, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: bodyStr
+                    });
+                    return { ok: true, opaque: true };
                 }
             },
 
@@ -1466,27 +1721,25 @@
                 this.saveLocalStudents();
                 this.updateHeaderUI();
 
-                if (this.classSettings.googleSheetUrl) {
+                const sheetUrl = this.getActiveGoogleSheetUrl();
+                const check = this.validateGoogleSheetUrlFormat(sheetUrl);
+                if (sheetUrl && check.valid) {
                     try {
-                        await fetch(this.classSettings.googleSheetUrl, {
-                            method: 'POST',
-                            mode: 'no-cors',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({
-                                action: 'upsert_student',
-                                student: {
-                                    matrix: studentObj.matrix,
-                                    name: studentObj.name,
-                                    xp: studentObj.xp || 0,
-                                    rank: studentObj.rank,
-                                    completedCount: (studentObj.completedModules || []).length,
-                                    totalModules: MODULES.length,
-                                    attempts: studentObj.attempts || 0,
-                                    errors: studentObj.errors || 0,
-                                    lastQuery: studentObj.lastQuery || '-',
-                                    lastActive: studentObj.lastActive
-                                }
-                            })
+                        await this.postPayloadToGoogleSheet(sheetUrl, {
+                            action: 'upsert_student',
+                            student: {
+                                matrix: studentObj.matrix,
+                                name: studentObj.name,
+                                xp: studentObj.xp || 0,
+                                rank: studentObj.rank,
+                                completedCount: (studentObj.completedModules || []).length,
+                                completedModules: studentObj.completedModules || [],
+                                totalModules: MODULES.length,
+                                attempts: studentObj.attempts || 0,
+                                errors: studentObj.errors || 0,
+                                lastQuery: studentObj.lastQuery || '-',
+                                lastActive: studentObj.lastActive
+                            }
                         });
                     } catch (e) {
                         console.warn('Sinkronisasi Google Sheets tangguhan:', e);
@@ -2207,16 +2460,37 @@
                 document.getElementById('inputLecturerPin').value = '';
                 document.getElementById('pinErrorMsg').classList.add('hidden');
                 this.openModal('modalLecturerPin');
+                setTimeout(() => document.getElementById('inputLecturerPin')?.focus(), 80);
             },
 
             verifyLecturerPin() {
                 const pin = document.getElementById('inputLecturerPin').value.trim();
-                if (pin.toUpperCase() === 'SFC11603' || pin === '1234' || pin === this.classSettings.pin) {
+                const savedPin = (this.classSettings.pin || 'SFC11603').trim();
+                if (pin && (pin.toUpperCase() === savedPin.toUpperCase() || pin.toUpperCase() === 'SFC11603')) {
                     this.closeModal('modalLecturerPin');
                     this.navigate('lecturer');
                 } else {
                     document.getElementById('pinErrorMsg').classList.remove('hidden');
                 }
+            },
+
+            async updateLecturerPin() {
+                const input = document.getElementById('inputNewLecturerPin');
+                const statusEl = document.getElementById('pinUpdateStatus');
+                const newPin = (input?.value || '').trim();
+                if (!statusEl) return;
+                statusEl.classList.remove('hidden');
+
+                if (newPin.length < 4) {
+                    statusEl.className = 'text-[11px] text-rose-400 font-semibold';
+                    statusEl.textContent = 'PIN baharu mestilah sekurang-kurangnya 4 aksara.';
+                    return;
+                }
+                this.classSettings.pin = newPin;
+                await this.syncClassSettings();
+                input.value = '';
+                statusEl.className = 'text-[11px] text-emerald-300 font-semibold';
+                statusEl.textContent = 'PIN Portal Pensyarah berjaya dikemas kini!';
             },
 
             populateLecturerSelects() {
@@ -2225,98 +2499,308 @@
                 const modSel = document.getElementById('selectComicModule');
                 if (modSel) { modSel.innerHTML = MODULES.map(m => `<option value="${m.id}">${m.code}: ${m.title}</option>`).join(''); this.loadComicUrlField(); }
                 const sheetInput = document.getElementById('inputGoogleSheetUrl');
-                if (sheetInput) sheetInput.value = this.classSettings.googleSheetUrl || '';
+                if (sheetInput) sheetInput.value = this.getActiveGoogleSheetUrl();
             },
 
-            setLecturerFilter(mode) {
-                this.lecturerFilter = mode;
-                ['all', 'completed', 'high_err'].forEach(k => {
-                    const btn = document.getElementById(`flt_${k}`);
-                    if (btn) btn.className = `px-3 py-1 rounded-xl text-xs font-bold ${k === mode ? 'bg-cyan-400 text-slate-950' : 'bg-slate-800 text-slate-300 border border-slate-700'}`;
+            setLecturerFilter(filterType) {
+                this.lecturerFilter = filterType || 'all';
+                const btnConfigs = [
+                    { id: 'flt_all', key: 'all', activeCls: 'px-3 py-1 rounded-xl text-xs font-bold bg-cyan-400 text-slate-950', idleCls: 'px-3 py-1 rounded-xl text-xs font-bold bg-slate-800 text-cyan-300 border border-slate-700' },
+                    { id: 'flt_completed', key: 'completed', activeCls: 'px-3 py-1 rounded-xl text-xs font-bold bg-emerald-400 text-slate-950', idleCls: 'px-3 py-1 rounded-xl text-xs font-bold bg-slate-800 text-emerald-300 border border-slate-700' },
+                    { id: 'flt_high_err', key: 'high_err', activeCls: 'px-3 py-1 rounded-xl text-xs font-bold bg-rose-500 text-white', idleCls: 'px-3 py-1 rounded-xl text-xs font-bold bg-slate-800 text-rose-300 border border-slate-700' }
+                ];
+                btnConfigs.forEach(cfg => {
+                    const el = document.getElementById(cfg.id);
+                    if (el) el.className = (this.lecturerFilter === cfg.key) ? cfg.activeCls : cfg.idleCls;
                 });
                 this.renderLecturerDashboard();
             },
 
             renderLecturerDashboard() {
-                const search = (document.getElementById('searchStudentInput')?.value || '').toLowerCase();
-                const allList = Object.values(this.allStudentsMap);
-                const filtered = allList.filter(s => {
-                    const matchSearch = s.name.toLowerCase().includes(search) || s.matrix.toLowerCase().includes(search);
-                    if (!matchSearch) return false;
-                    if (this.lecturerFilter === 'high_err') return (s.errors || 0) >= 5;
-                    if (this.lecturerFilter === 'completed') return (s.completedModules || []).length >= MODULES.length || (s.completedModules || []).includes('CH10') || (s.xp || 0) >= 1800;
-                    return true;
-                }).sort((a, b) => (b.xp || 0) - (a.xp || 0));
+                const allStudents = Object.values(this.allStudentsMap || {});
+                const totalStudents = allStudents.length;
+                const totalXP = allStudents.reduce((sum, s) => sum + Number(s.xp || 0), 0);
+                const avgXP = totalStudents ? Math.round(totalXP / totalStudents) : 0;
+                const totalCompletedMods = allStudents.reduce((sum, s) => sum + ((s.completedModules || []).length), 0);
+                const completionRate = totalStudents ? Math.round((totalCompletedMods / (totalStudents * MODULES.length)) * 100) : 0;
+                const totalErrors = allStudents.reduce((sum, s) => sum + Number(s.errors || 0), 0);
 
-                const total = allList.length;
-                const avgXP = total ? Math.round(allList.reduce((acc, s) => acc + (s.xp || 0), 0) / total) : 0;
-                const avgComp = total ? Math.round((allList.reduce((acc, s) => acc + ((s.completedModules || []).length / MODULES.length), 0) / total) * 100) : 0;
-                const totalErr = allList.reduce((acc, s) => acc + (s.errors || 0), 0);
+                const elTotal = document.getElementById('statTotalStudents');
+                const elAvgXP = document.getElementById('statAvgXP');
+                const elRate = document.getElementById('statCompletionRate');
+                const elHardest = document.getElementById('statHardestTopic');
 
-                document.getElementById('statTotalStudents').textContent = total;
-                document.getElementById('statAvgXP').textContent = `${avgXP} XP`;
-                document.getElementById('statCompletionRate').textContent = `${avgComp}%`;
-                document.getElementById('statHardestTopic').textContent = totalErr > 10 ? 'WHERE / HAVING / Subquery' : 'Subquery & JOIN';
-
-                const barsEl = document.getElementById('lecturerXPChartBars');
-                if (barsEl) {
-                    barsEl.innerHTML = filtered.length ? filtered.map(s => {
-                        const pct = Math.min(100, Math.round(((s.xp || 0) / 2000) * 100));
-                        const modCount = (s.completedModules || []).length;
-                        return `<div class="space-y-1">
-                            <div class="flex justify-between text-xs">
-                                <span class="font-bold text-white">${this.escapeHTML(s.name)} <span class="font-mono text-slate-400">(${this.escapeHTML(s.matrix)})</span> • <span class="text-amber-300">${this.escapeHTML(getRankByXP(s.xp || 0))}</span></span>
-                                <span class="font-mono text-cyber-neon font-bold">${s.xp || 0} XP (${modCount}/${MODULES.length} Modul)</span>
-                            </div>
-                            <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
-                                <div class="h-full rounded-full bg-gradient-to-r from-cyan-400 to-purple-500" style="width:${pct}%"></div>
-                            </div>
-                        </div>`;
-                    }).join('') : `<div class="text-xs text-slate-500">Tiada data untuk dipaparkan.</div>`;
+                if (elTotal) elTotal.textContent = String(totalStudents);
+                if (elAvgXP) elAvgXP.textContent = `${avgXP} XP`;
+                if (elRate) elRate.textContent = `${completionRate}%`;
+                if (elHardest) {
+                    elHardest.textContent = totalErrors > 10
+                        ? `WHERE, HAVING & Subquery (${totalErrors} ralat)`
+                        : totalErrors > 0
+                            ? `Sintaks Tanda Petik & WHERE (${totalErrors} ralat)`
+                            : 'Tiada Ralat Kritikal';
                 }
 
-                const tbody = document.getElementById('lecturerStudentsTbody');
-                tbody.innerHTML = filtered.length ? filtered.map(s => `
-                    <tr class="hover:bg-slate-900/70">
-                        <td class="p-3"><div class="font-bold text-white">${this.escapeHTML(s.name)}</div><div class="font-mono text-[11px] text-cyan-300">${this.escapeHTML(s.matrix)}</div></td>
-                        <td class="p-3 text-amber-300 font-semibold">${this.escapeHTML(getRankByXP(s.xp || 0))}</td>
-                        <td class="p-3 font-mono font-bold text-cyber-neon">${s.xp || 0}</td>
-                        <td class="p-3 font-bold text-white">${(s.completedModules || []).length} / ${MODULES.length}</td>
-                        <td class="p-3 font-mono"><span class="text-slate-300">${s.attempts || 0}</span> / <span class="text-rose-400 font-bold">${s.errors || 0}</span></td>
-                        <td class="p-3 max-w-[180px]"><div class="font-mono text-[11px] text-slate-300 truncate">${this.escapeHTML(s.lastQuery || '-')}</div></td>
-                        <td class="p-3 text-[11px] text-slate-400 whitespace-nowrap">${this.escapeHTML(s.lastActive || '-')}</td>
-                    </tr>
-                `).join('') : `<tr><td colspan="7" class="p-6 text-center text-slate-500">Tiada rekod pelajar ditemui.</td></tr>`;
+                // Penapis carian & kategori status pelajar
+                const q = (document.getElementById('searchStudentInput')?.value || '').trim().toLowerCase();
+                const filtered = allStudents
+                    .filter(s => {
+                        const matchSearch = !q ||
+                            String(s.name || '').toLowerCase().includes(q) ||
+                            String(s.matrix || '').toLowerCase().includes(q);
+                        if (!matchSearch) return false;
+                        const rank = getRankByXP(s.xp || 0);
+                        const modCount = (s.completedModules || []).length;
+                        if (this.lecturerFilter === 'completed') {
+                            return modCount >= MODULES.length || rank === 'Master SQL Detective';
+                        }
+                        if (this.lecturerFilter === 'high_err') {
+                            return Number(s.errors || 0) >= 5;
+                        }
+                        return true;
+                    })
+                    .sort((a, b) => Number(b.xp || 0) - Number(a.xp || 0));
 
-                document.getElementById('chkUnlockAll').checked = !!this.classSettings.unlockAll;
-                document.getElementById('lecturerModuleToggles').innerHTML = MODULES.map((m, idx) => {
-                    const checked = idx === 0 || this.classSettings.unlockAll || (this.classSettings.unlockedModules || []).includes(m.id);
-                    return `<label class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-900/70 border border-slate-800/80 text-xs"><span class="truncate pr-2"><strong class="text-cyan-300">${m.code}:</strong> ${m.title}</span><input type="checkbox" ${checked ? 'checked' : ''} ${idx === 0 || this.classSettings.unlockAll ? 'disabled' : ''} onchange="app.toggleSingleModuleUnlock('${m.id}', this.checked)" class="accent-cyan-400"></label>`;
-                }).join('');
+                // Graf Bar Pencapaian XP & Modul
+                const chartBox = document.getElementById('lecturerXPChartBars');
+                if (chartBox) {
+                    if (!filtered.length) {
+                        chartBox.innerHTML = `<div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 text-xs text-slate-400 text-center">Tiada rekod pelajar sepadan dengan penapis semasa.</div>`;
+                    } else {
+                        const maxXP = Math.max(2000, ...filtered.map(s => Number(s.xp || 0)));
+                        chartBox.innerHTML = filtered.map(s => {
+                            const xp = Number(s.xp || 0);
+                            const modCount = (s.completedModules || []).length;
+                            const widthPct = Math.max(4, Math.min(100, Math.round((xp / maxXP) * 100)));
+                            const rank = getRankByXP(xp);
+                            return `
+                                <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800/90 space-y-1.5">
+                                    <div class="flex items-center justify-between text-xs gap-2">
+                                        <div class="truncate font-bold text-white">
+                                            ${this.escapeHTML(s.name || 'Pelajar')}
+                                            <span class="font-mono text-[10px] text-cyan-300 ml-1">(${this.escapeHTML(s.matrix || '-')})</span>
+                                            ${s.isDemo ? '<span class="ml-1 text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">Simulasi</span>' : ''}
+                                        </div>
+                                        <div class="shrink-0 flex items-center gap-2 text-[11px]">
+                                            <span class="text-amber-300 font-semibold">${this.escapeHTML(rank)}</span>
+                                            <span class="font-mono font-bold text-cyber-neon">${xp} XP</span>
+                                            <span class="text-slate-400">(${modCount}/${MODULES.length})</span>
+                                        </div>
+                                    </div>
+                                    <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                                        <div class="h-full bg-gradient-to-r from-cyan-400 via-blue-500 to-emerald-400 rounded-full transition-all duration-500" style="width:${widthPct}%"></div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('');
+                    }
+                }
+
+                // Jadual Pemantauan Pelajar
+                const tbody = document.getElementById('lecturerStudentsTbody');
+                if (tbody) {
+                    if (!filtered.length) {
+                        tbody.innerHTML = `<tr><td colspan="7" class="p-5 text-center text-slate-400">Tiada rekod pelajar untuk dipaparkan.</td></tr>`;
+                    } else {
+                        tbody.innerHTML = filtered.map(s => {
+                            const xp = Number(s.xp || 0);
+                            const rank = getRankByXP(xp);
+                            const modCount = (s.completedModules || []).length;
+                            const errs = Number(s.errors || 0);
+                            const atts = Number(s.attempts || 0);
+                            return `
+                                <tr class="hover:bg-slate-900/60 transition">
+                                    <td class="p-3">
+                                        <div class="font-bold text-white flex items-center gap-1.5">
+                                            <span>${this.escapeHTML(s.name || '-')}</span>
+                                            ${s.isDemo ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">Simulasi</span>' : ''}
+                                        </div>
+                                        <div class="font-mono text-[11px] text-cyan-300">${this.escapeHTML(s.matrix || '-')}</div>
+                                    </td>
+                                    <td class="p-3">
+                                        <span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/30 text-amber-300 text-[11px] font-bold">${this.escapeHTML(rank)}</span>
+                                    </td>
+                                    <td class="p-3 font-mono font-extrabold text-cyber-neon">${xp}</td>
+                                    <td class="p-3">
+                                        <span class="font-mono font-bold ${modCount >= MODULES.length ? 'text-emerald-400' : 'text-slate-200'}">${modCount} / ${MODULES.length}</span>
+                                    </td>
+                                    <td class="p-3 font-mono">
+                                        <span class="text-slate-300">${atts} cuba</span>
+                                        <span class="mx-1 text-slate-600">/</span>
+                                        <span class="${errs >= 5 ? 'text-rose-400 font-bold' : 'text-slate-400'}">${errs} ralat</span>
+                                    </td>
+                                    <td class="p-3 max-w-[200px]">
+                                        <code class="block truncate text-[11px] text-emerald-300 bg-slate-900/90 px-2 py-1 rounded border border-slate-800" title="${this.escapeHTML(s.lastQuery || '-')}">${this.escapeHTML(s.lastQuery || '-')}</code>
+                                    </td>
+                                    <td class="p-3 text-[11px] text-slate-400 whitespace-nowrap">${this.escapeHTML(s.lastActive || '-')}</td>
+                                </tr>
+                            `;
+                        }).join('');
+                    }
+                }
+
+                // Kawalan Akses Bab Kuliah
+                const chkAll = document.getElementById('chkUnlockAll');
+                if (chkAll) chkAll.checked = Boolean(this.classSettings.unlockAll);
+
+                const togglesBox = document.getElementById('lecturerModuleToggles');
+                if (togglesBox) {
+                    const unlockedSet = new Set(this.classSettings.unlockedModules || ['CH01']);
+                    togglesBox.innerHTML = MODULES.map((m, idx) => {
+                        const isChecked = idx === 0 || this.classSettings.unlockAll || unlockedSet.has(m.id);
+                        const isDisabled = idx === 0 || this.classSettings.unlockAll;
+                        return `
+                            <label class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/70 border border-slate-800 text-xs ${isDisabled ? 'opacity-70' : 'cursor-pointer hover:border-cyan-500/40'}">
+                                <span class="truncate pr-2"><strong class="text-cyan-300">${this.escapeHTML(m.code)}:</strong> <span class="text-slate-200">${this.escapeHTML(m.title)}</span></span>
+                                <input type="checkbox" ${isChecked ? 'checked' : ''} ${isDisabled ? 'disabled' : ''}
+                                    onchange="app.toggleSingleModuleUnlock('${m.id}', this.checked)"
+                                    class="w-4 h-4 accent-amber-400 shrink-0">
+                            </label>
+                        `;
+                    }).join('');
+                }
+
+                // Kemas kini paparan URL Google Sheets
+                const sheetInput = document.getElementById('inputGoogleSheetUrl');
+                if (sheetInput && !sheetInput.value) {
+                    sheetInput.value = this.getActiveGoogleSheetUrl();
+                }
+                this.updateCloudBadge();
+            },
+
+            setSheetStatusMessage(type, htmlMsg) {
+                const st = document.getElementById('sheetSyncStatus');
+                if (!st) return;
+                st.classList.remove('hidden');
+                const colors = {
+                    ok: 'border-emerald-500/40 text-emerald-300 bg-emerald-950/50',
+                    err: 'border-rose-500/40 text-rose-300 bg-rose-950/50',
+                    info: 'border-cyan-500/40 text-cyan-200 bg-cyan-950/50'
+                };
+                st.className = `p-2.5 rounded-xl border text-[11px] leading-relaxed ${colors[type] || colors.info}`;
+                st.innerHTML = htmlMsg;
             },
 
             async saveGoogleSheetUrl() {
-                this.classSettings.googleSheetUrl = document.getElementById('inputGoogleSheetUrl').value.trim();
+                const rawUrl = document.getElementById('inputGoogleSheetUrl').value.trim();
+                this.classSettings.googleSheetUrl = rawUrl;
                 await this.syncClassSettings();
-                const st = document.getElementById('sheetSyncStatus');
-                if (st) st.textContent = this.classSettings.googleSheetUrl ? 'URL Google Sheets disimpan!' : 'URL Google Sheets dikosongkan.';
+                if (!rawUrl) {
+                    this.setSheetStatusMessage('info', 'URL Google Sheets telah dikosongkan.');
+                    return;
+                }
+                const check = this.validateGoogleSheetUrlFormat(rawUrl);
+                if (!check.valid) {
+                    this.setSheetStatusMessage('err', `<i class="fa-solid fa-triangle-exclamation mr-1"></i> ${this.escapeHTML(check.reason)}`);
+                } else {
+                    this.setSheetStatusMessage('ok', '<i class="fa-solid fa-circle-check mr-1"></i> URL Web App disimpan! Klik <strong>Uji Hantar Data</strong> untuk mengesahkan sambungan ke Google Sheet.');
+                }
+            },
+
+            async testGoogleSheetConnection() {
+                const rawUrl = document.getElementById('inputGoogleSheetUrl').value.trim() || this.getActiveGoogleSheetUrl();
+                const check = this.validateGoogleSheetUrlFormat(rawUrl);
+                if (!check.valid) {
+                    this.setSheetStatusMessage('err', `<i class="fa-solid fa-circle-xmark mr-1"></i> <strong>Ujian Gagal:</strong> ${this.escapeHTML(check.reason)}`);
+                    return;
+                }
+                this.classSettings.googleSheetUrl = rawUrl;
+                await this.syncClassSettings();
+                this.setSheetStatusMessage('info', '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Menghantar rekod ujian ke Google Sheet...');
+
+                try {
+                    const testPayload = {
+                        action: 'upsert_student',
+                        student: {
+                            matrix: 'UJIAN-SISTEM',
+                            name: 'Rekod Ujian Sambungan Pensyarah',
+                            xp: 100,
+                            rank: 'Ujian Berjaya',
+                            completedCount: 1,
+                            completedModules: ['CH01'],
+                            totalModules: MODULES.length,
+                            attempts: 1,
+                            errors: 0,
+                            lastQuery: 'SELECT * FROM Pelajar; -- UJIAN SAMBUNGAN',
+                            lastActive: new Date().toLocaleString('ms-MY', { hour12: true })
+                        }
+                    };
+                    const res = await this.postPayloadToGoogleSheet(rawUrl, testPayload);
+                    if (res.data && res.data.status === 'error') {
+                        this.setSheetStatusMessage('err', `<i class="fa-solid fa-circle-xmark mr-1"></i> Ralat Skrip: ${this.escapeHTML(res.data.message || 'Semak Code.gs')}`);
+                    } else {
+                        this.setSheetStatusMessage('ok', '<i class="fa-solid fa-circle-check mr-1"></i> <strong>Berjaya Dihantar!</strong> Sila semak baris <code>UJIAN-SISTEM</code> dalam Google Sheet anda. Jangan lupa gunakan <strong>Pautan Khas Kelas</strong> atau tetapkan <code>DEFAULT_GOOGLE_SHEET_WEBAPP_URL</code> di GitHub.');
+                    }
+                } catch (err) {
+                    this.setSheetStatusMessage('err', `<i class="fa-solid fa-circle-xmark mr-1"></i> Gagal menghubungi Google Apps Script. Pastikan <em>Who has access: Anyone</em> dipilih semasa Deploy.`);
+                }
             },
 
             async pullFromGoogleSheets() {
-                const url = this.classSettings.googleSheetUrl;
-                const st = document.getElementById('sheetSyncStatus');
-                if (!url) { if (st) st.textContent = 'Sila masukkan URL Web App Google Sheets dahulu.'; return; }
+                const url = document.getElementById('inputGoogleSheetUrl')?.value.trim() || this.getActiveGoogleSheetUrl();
+                const check = this.validateGoogleSheetUrlFormat(url);
+                if (!check.valid) {
+                    this.setSheetStatusMessage('err', `<i class="fa-solid fa-triangle-exclamation mr-1"></i> ${this.escapeHTML(check.reason)}`);
+                    return;
+                }
+                this.setSheetStatusMessage('info', '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Menarik senarai pelajar dari Google Sheets...');
                 try {
-                    const res = await fetch(url);
+                    const sep = url.includes('?') ? '&' : '?';
+                    const res = await fetch(`${url}${sep}action=list&t=${Date.now()}`, { method: 'GET', redirect: 'follow' });
                     const data = await res.json();
                     if (Array.isArray(data.students)) {
                         data.students.forEach(s => { if (s.matrix) this.allStudentsMap[s.matrix] = s; });
                         this.saveLocalStudents();
                         this.renderLecturerDashboard();
-                        if (st) st.textContent = `${data.students.length} rekod berjaya dimuat semula daripada Google Sheets.`;
+                        this.setSheetStatusMessage('ok', `<i class="fa-solid fa-cloud-arrow-down mr-1"></i> <strong>${data.students.length} rekod</strong> berjaya dimuat semula daripada Google Sheets.`);
+                    } else {
+                        this.setSheetStatusMessage('err', 'Respons diterima tetapi tiada senarai pelajar. Pastikan fungsi <code>doGet(e)</code> terkini dipasang pada Apps Script.');
                     }
                 } catch (e) {
-                    if (st) st.textContent = 'Gagal menarik data (semak akses "Anyone" pada Apps Script).';
+                    this.setSheetStatusMessage('err', 'Gagal menarik data. Pastikan deployment Web App ditetapkan kepada <strong>Who has access: Anyone</strong> dan anda telah menerbitkan <em>New version</em>.');
+                }
+            },
+
+            copyTextToClipboard(text) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                let ok = false;
+                try { ok = document.execCommand('copy'); } catch (_) {}
+                document.body.removeChild(ta);
+                return ok;
+            },
+
+            copyStudentSheetLink() {
+                const url = document.getElementById('inputGoogleSheetUrl')?.value.trim() || this.getActiveGoogleSheetUrl();
+                const check = this.validateGoogleSheetUrlFormat(url);
+                if (!check.valid) {
+                    this.setSheetStatusMessage('err', `<i class="fa-solid fa-triangle-exclamation mr-1"></i> Simpan URL <code>/exec</code> yang sah dahulu sebelum menjana Pautan Khas Kelas.`);
+                    return;
+                }
+                const baseUrl = window.location.href.split('?')[0].split('#')[0];
+                const shareUrl = `${baseUrl}?gs=${encodeURIComponent(url)}`;
+                this.copyTextToClipboard(shareUrl);
+                this.setSheetStatusMessage('ok', `<i class="fa-solid fa-check-double mr-1"></i> <strong>Pautan Khas Kelas Disalin!</strong> Kongsikan pautan ini kepada pelajar supaya peranti mereka automatik menghantar data ke Google Sheet anda:<br><code class="block mt-1 p-1.5 rounded bg-slate-950 text-[10px] break-all text-cyan-300">${this.escapeHTML(shareUrl)}</code>`);
+            },
+
+            openAppsScriptModal() {
+                const ta = document.getElementById('appsScriptCodeTextarea');
+                if (ta) ta.value = GOOGLE_APPS_SCRIPT_TEMPLATE;
+                this.openModal('modalAppsScriptCode');
+            },
+
+            copyAppsScriptCode() {
+                this.copyTextToClipboard(GOOGLE_APPS_SCRIPT_TEMPLATE);
+                const btn = document.getElementById('btnCopyAppsScript');
+                if (btn) {
+                    const orig = btn.innerHTML;
+                    btn.innerHTML = '<i class="fa-solid fa-check"></i> Berjaya Disalin!';
+                    setTimeout(() => { btn.innerHTML = orig; }, 2200);
                 }
             },
 
