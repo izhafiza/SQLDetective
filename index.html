@@ -1,0 +1,2393 @@
+<!DOCTYPE html>
+<html lang="ms" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL DETECTIVE: Misi Database | SFC11603 Kolej Komuniti</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- SQL.js (SQLite WebAssembly) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cyber: {
+                            950: '#060b19',
+                            900: '#0b132b',
+                            800: '#131f42',
+                            700: '#1c2d5e',
+                            neon: '#00d2ff',
+                            yellow: '#facc15',
+                            pink: '#f472b6',
+                            purple: '#a855f7'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Tema Cyber Detective Command Center / Makmal Komputer Kolej Komuniti */
+        body {
+            background-color: #060b19;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(0, 210, 255, 0.09) 0%, transparent 36%),
+                radial-gradient(circle at 85% 80%, rgba(168, 85, 247, 0.09) 0%, transparent 36%),
+                linear-gradient(rgba(19, 31, 66, 0.25) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(19, 31, 66, 0.25) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+            color: #e2e8f0;
+        }
+
+        .comic-badge {
+            background: #facc15;
+            color: #0f172a;
+            font-weight: 800;
+            border: 2px solid #0f172a;
+            box-shadow: 3px 3px 0px #0f172a;
+        }
+
+        .cyber-card {
+            background: rgba(11, 19, 43, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 210, 255, 0.22);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+
+        .neon-border {
+            border-color: #00d2ff;
+            box-shadow: 0 0 16px rgba(0, 210, 255, 0.25);
+        }
+
+        .boss-border {
+            border-color: #f43f5e;
+            box-shadow: 0 0 20px rgba(244, 63, 94, 0.32);
+        }
+
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #060b19; }
+        ::-webkit-scrollbar-thumb { background: #1e3a8a; border-radius: 6px; }
+        ::-webkit-scrollbar-thumb:hover { background: #00d2ff; }
+
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 12px rgba(0, 210, 255, 0.35); }
+            50% { transform: scale(1.02); box-shadow: 0 0 22px rgba(0, 210, 255, 0.65); }
+        }
+        .animate-glow { animation: pulseGlow 2.4s infinite; }
+
+        @keyframes stampPop {
+            0% { transform: scale(2.2) rotate(-12deg); opacity: 0; }
+            70% { transform: scale(0.92) rotate(-4deg); opacity: 1; }
+            100% { transform: scale(1) rotate(-4deg); opacity: 1; }
+        }
+        .stamp-pop { animation: stampPop 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+        @media print {
+            body * { visibility: hidden; }
+            #certificatePrintArea, #certificatePrintArea * { visibility: visible; }
+            #certificatePrintArea {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white !important;
+                color: black !important;
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-cyber-neon selection:text-slate-950">
+
+    <!-- ================= BAR NAVIGASI ATAS ================= -->
+    <header class="sticky top-0 z-40 bg-cyber-950/90 backdrop-blur-md border-b border-cyan-500/20 px-3 sm:px-6 py-2.5">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="app.navigate('AutoHome')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-slate-950 font-black text-lg shadow-lg shadow-cyan-500/20">
+                    <i class="fa-solid fa-magnifying-glass-chart"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold tracking-tight text-base sm:text-lg text-white">SQL <span class="text-cyber-neon">DETECTIVE</span></span>
+                        <span class="comic-badge text-[10px] px-2 py-0.5 rounded-md uppercase">SFC11603</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 hidden sm:block">Misi Database • Kolej Komuniti Malaysia</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div id="cloudIndicator" class="hidden md:flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-slate-300" title="Status Storan Data">
+                    <span id="cloudDot" class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                    <span id="cloudText">Mod Hibrid &amp; Sheets</span>
+                </div>
+
+                <div id="studentHeaderInfo" class="hidden items-center gap-2 bg-cyber-800/90 border border-cyan-500/30 rounded-xl px-2.5 py-1">
+                    <div class="text-right">
+                        <div id="headerStudentName" class="text-xs font-bold text-white leading-tight truncate max-w-[110px] sm:max-w-[160px]">Pelajar</div>
+                        <div class="flex items-center justify-end gap-1.5 text-[10px]">
+                            <span id="headerRank" class="text-cyber-yellow font-semibold">Kadet Data</span>
+                            <span class="text-slate-500">•</span>
+                            <span class="text-cyber-neon font-mono font-bold"><span id="headerXP">0</span> XP</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="btnNavMap" onclick="app.navigate('map')" class="hidden px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-300 text-xs font-bold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-map-location-dot"></i>
+                    <span class="hidden sm:inline">Peta Siasatan</span>
+                </button>
+
+                <button id="btnNavPowers" onclick="app.openPowerModal()" class="hidden px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-xs font-bold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-bolt"></i>
+                    <span class="hidden sm:inline">Kad Kuasa</span>
+                </button>
+
+                <button onclick="app.openLecturerPinModal()" class="px-3 py-1.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/30 border border-purple-400/40 text-purple-200 text-xs font-bold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                    <span class="hidden md:inline">Pensyarah</span>
+                </button>
+
+                <button id="btnLogout" onclick="app.logoutStudent()" class="hidden p-1.5 px-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/30 text-rose-300 text-xs transition" title="Tukar Pelajar / Log Keluar">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= KANDUNGAN UTAMA ================= -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
+
+        <!-- 1. SKRIN LOG MASUK PELAJAR -->
+        <section id="viewLogin" class="py-4 sm:py-8">
+            <div class="grid lg:grid-cols-12 gap-6 items-center">
+                <div class="lg:col-span-7 space-y-5">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 text-xs font-semibold">
+                        <i class="fa-solid fa-book-open-reader"></i> Lampiran Interaktif Buku Komik SQL Detective Musim 1
+                    </div>
+                    <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight">
+                        Bina Database. Cari Petunjuk. <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyber-neon via-cyan-300 to-cyber-yellow">Selesaikan Misi!</span>
+                    </h1>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        Sertai pasukan <strong>SQL Detective Kolej Komuniti</strong> bersama <strong>Cikgu Database, Aiman, Hakim, Sofea, Chan</strong> dan <strong>Robot SQL</strong>. Kuasai 10 Chapter utama &amp; 4 Side Cases daripada asas <code>DDL</code> sehingga cabaran <code>SUBQUERY</code> menggunakan terminal SQL sebenar!
+                    </p>
+
+                    <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5 pt-2" id="landingCharacterRow"></div>
+
+                    <div class="grid grid-cols-3 gap-3 pt-2">
+                        <div class="cyber-card p-3 rounded-2xl text-center">
+                            <div class="text-xl sm:text-2xl font-black text-cyber-neon">14 Modul</div>
+                            <div class="text-[11px] text-slate-400">10 Bab + 4 Side Cases</div>
+                        </div>
+                        <div class="cyber-card p-3 rounded-2xl text-center">
+                            <div class="text-xl sm:text-2xl font-black text-cyber-yellow">Live SQL</div>
+                            <div class="text-[11px] text-slate-400">Enjin SQLite &amp; MySQL</div>
+                        </div>
+                        <div class="cyber-card p-3 rounded-2xl text-center">
+                            <div class="text-xl sm:text-2xl font-black text-pink-400">AI Robot</div>
+                            <div class="text-[11px] text-slate-400">Penyahkod Ralat BM</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5">
+                    <div class="cyber-card neon-border rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+                        <div class="absolute -top-12 -right-12 w-36 h-36 bg-cyan-500/15 rounded-full blur-2xl"></div>
+
+                        <div class="flex items-center gap-3 mb-5">
+                            <div id="loginRobotAvatar" class="w-14 h-14 rounded-2xl overflow-hidden border-2 border-cyber-neon bg-cyber-800 shrink-0"></div>
+                            <div>
+                                <span class="comic-badge text-[10px] px-2 py-0.5 rounded">KAD AKSES MAKMAL</span>
+                                <h2 class="text-xl font-extrabold text-white mt-1">Log Masuk Detektif</h2>
+                            </div>
+                        </div>
+
+                        <p class="text-xs text-slate-300 mb-5 bg-cyber-800/70 p-3 rounded-xl border border-slate-700">
+                            <i class="fa-solid fa-circle-info text-cyber-neon mr-1"></i>
+                            Masukkan <strong>Nama Penuh</strong> &amp; <strong>No. Pendaftaran</strong> anda untuk menyimpan atau menyambung semula rekod misi. Tiada kata laluan diperlukan!
+                        </p>
+
+                        <form id="studentLoginForm" onsubmit="app.handleStudentLogin(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-cyan-300 mb-1.5">Nama Penuh Pelajar</label>
+                                <div class="relative">
+                                    <i class="fa-solid fa-user-secret absolute left-3.5 top-3.5 text-slate-400"></i>
+                                    <input type="text" id="inputStudentName" required placeholder="Contoh: Muhammad Aiman bin Razak"
+                                        class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-cyber-neon focus:outline-none text-white text-sm">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-cyan-300 mb-1.5">No. Pendaftaran / Matrik</label>
+                                <div class="relative">
+                                    <i class="fa-solid fa-id-card absolute left-3.5 top-3.5 text-slate-400"></i>
+                                    <input type="text" id="inputStudentMatrix" required placeholder="Contoh: 01DDT24F1001"
+                                        class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-cyber-neon focus:outline-none text-white font-mono text-sm uppercase">
+                                </div>
+                            </div>
+
+                            <button type="submit" id="btnLoginSubmit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-cyan-500/25 transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-terminal"></i> AKTIFKAN MOD DETEKTIF!
+                            </button>
+                        </form>
+
+                        <div class="mt-5 pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+                            <span>Pensyarah Kursus?</span>
+                            <button onclick="app.openLecturerPinModal()" class="text-purple-300 hover:text-purple-200 font-bold underline">
+                                Buka Dashboard Pensyarah →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. PETA SIASATAN 14 MODUL -->
+        <section id="viewMap" class="hidden space-y-6">
+            <div class="cyber-card rounded-3xl p-5 sm:p-6 border border-cyan-500/30">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <div id="mapGuideAvatar" class="w-16 h-16 rounded-2xl overflow-hidden border-2 border-pink-400 bg-cyber-800 shrink-0"></div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="comic-badge text-[10px] px-2.5 py-0.5 rounded">MUSIM 1: MISI DATABASE</span>
+                                <span id="accessModeBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-semibold">Mod Berperingkat</span>
+                            </div>
+                            <h2 class="text-xl sm:text-2xl font-black text-white mt-1">Peta Siasatan SQL Detective</h2>
+                            <p class="text-xs sm:text-sm text-slate-300">Selesaikan setiap Chapter &amp; Side Case untuk membuka kunci <strong>5 Langkah SQL Detective Code</strong> dan Sijil Tamat Misi!</p>
+                        </div>
+                    </div>
+
+                    <div class="md:w-72 space-y-2 bg-slate-900/80 p-3.5 rounded-2xl border border-slate-800">
+                        <div class="flex justify-between text-xs font-bold">
+                            <span class="text-slate-300">Progres Siasatan</span>
+                            <span id="mapProgressText" class="text-cyber-neon">0 / 14 Modul (0%)</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                            <div id="mapProgressBar" class="h-full bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500 transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <div class="flex justify-between items-center pt-1">
+                            <button onclick="app.openDetectiveCodeModal()" class="text-[11px] text-amber-300 hover:underline font-semibold flex items-center gap-1">
+                                <i class="fa-solid fa-shield-halved"></i> Kod Detektif
+                            </button>
+                            <button id="btnClaimCert" onclick="app.openCertificateModal()" class="hidden text-[11px] px-2.5 py-1 rounded-lg bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 font-extrabold animate-glow">
+                                <i class="fa-solid fa-award"></i> Sijil Musim 1
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="modulesGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- 3. BILIK SIASATAN & TERMINAL SQL -->
+        <section id="viewMission" class="hidden space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 cyber-card px-4 py-3 rounded-2xl">
+                <div class="flex items-center gap-2.5">
+                    <button onclick="app.navigate('map')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-arrow-left"></i> Peta
+                    </button>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="wsModuleCode" class="comic-badge text-[10px] px-2 py-0.5 rounded">CHAPTER 1</span>
+                            <h2 id="wsModuleTitle" class="text-sm sm:text-base font-extrabold text-white">Kenali Database</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 flex-wrap">
+                    <div id="wsMissionTabs" class="flex items-center gap-1.5 flex-wrap"></div>
+                    <button onclick="app.openComicReaderModal()" class="px-3 py-1.5 rounded-xl bg-pink-500/15 hover:bg-pink-500/25 border border-pink-400/40 text-pink-200 text-xs font-bold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-book-open"></i> <span class="hidden sm:inline">Nota Ringkas Bab</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab Responsif Mobil -->
+            <div class="grid grid-cols-3 gap-1.5 lg:hidden bg-cyber-900 p-1.5 rounded-2xl border border-slate-800">
+                <button id="mobTabBrief" onclick="app.switchMobileTab('brief')" class="py-2 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 transition">
+                    <i class="fa-solid fa-comments mr-1"></i> Taklimat Kes
+                </button>
+                <button id="mobTabSchema" onclick="app.switchMobileTab('schema')" class="py-2 rounded-xl text-xs font-bold text-slate-300 hover:bg-slate-800 transition">
+                    <i class="fa-solid fa-table mr-1"></i> Skema Data
+                </button>
+                <button id="mobTabTerminal" onclick="app.switchMobileTab('terminal')" class="py-2 rounded-xl text-xs font-bold text-slate-300 hover:bg-slate-800 transition">
+                    <i class="fa-solid fa-terminal mr-1"></i> Terminal SQL
+                </button>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-5 items-start">
+                <!-- Panel Kiri: Dialog Visual Novel + Fail Kes + Skema Jadual -->
+                <div id="leftColumnWrapper" class="lg:col-span-5 space-y-4">
+                    <div id="panelBriefing" class="cyber-card rounded-3xl p-4 sm:p-5 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-tower-broadcast animate-pulse"></i> Dialog Siasatan
+                            </span>
+                            <span id="dialogueCounter" class="text-[11px] font-mono text-slate-400">1 / 3</span>
+                        </div>
+
+                        <div class="bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3.5 flex gap-3.5 items-start relative">
+                            <div id="vnSpeakerAvatar" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-2 border-cyber-neon bg-cyber-800 shrink-0 shadow-md"></div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span id="vnSpeakerBadge" class="comic-badge text-[10px] px-2 py-0.5 rounded">Cikgu Database</span>
+                                    <span id="vnSpeakerRole" class="text-[10px] text-slate-400 truncate">Pembimbing Kita</span>
+                                </div>
+                                <p id="vnDialogueText" class="text-xs sm:text-sm text-slate-100 leading-relaxed min-h-[54px]"></p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <button onclick="app.prevDialogue()" id="btnPrevDlg" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 disabled:opacity-40">
+                                <i class="fa-solid fa-chevron-left mr-1"></i> Sebelum
+                            </button>
+                            <div id="dialogueDots" class="flex gap-1"></div>
+                            <button onclick="app.nextDialogue()" id="btnNextDlg" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-xs font-bold text-cyan-300">
+                                Seterusnya <i class="fa-solid fa-chevron-right ml-1"></i>
+                            </button>
+                        </div>
+
+                        <div id="missionCaseBox" class="rounded-2xl p-4 bg-gradient-to-br from-amber-500/10 via-slate-900 to-slate-900 border border-amber-400/40 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span id="missionTypeTag" class="comic-badge text-[10px] px-2 py-0.5 rounded">FAIL KES SEMASA</span>
+                                <span id="missionXPReward" class="text-xs font-mono font-bold text-cyber-neon">+100 XP</span>
+                            </div>
+                            <h3 id="missionTaskTitle" class="text-sm sm:text-base font-extrabold text-white">Tajuk Misi</h3>
+                            <p id="missionTaskDesc" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+                            <div class="pt-1 flex flex-wrap items-center gap-2">
+                                <button onclick="app.toggleHint()" class="px-3 py-1.5 rounded-xl bg-cyber-800 hover:bg-cyber-700 border border-cyan-400/30 text-cyan-300 text-xs font-bold transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-robot"></i> Petunjuk Robot SQL
+                                </button>
+                                <button onclick="app.switchMobileTab('terminal')" class="lg:hidden px-3 py-1.5 rounded-xl bg-cyan-400 text-slate-950 text-xs font-extrabold">
+                                    Ke Terminal SQL →
+                                </button>
+                            </div>
+                            <div id="robotHintBox" class="hidden mt-2 p-3 rounded-xl bg-cyan-950/70 border border-cyan-400/40 text-xs text-cyan-100 leading-relaxed"></div>
+                        </div>
+                    </div>
+
+                    <div id="panelSchema" class="cyber-card rounded-3xl p-4 sm:p-5 space-y-3 hidden lg:block">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-database"></i> Pangkalan Data: <span id="dbNameLabel" class="font-mono text-white">KOLEJ</span>
+                            </span>
+                            <button onclick="app.resetMissionDatabase(true)" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/20 hover:text-rose-300 border border-slate-700 text-slate-300 transition flex items-center gap-1">
+                                <i class="fa-solid fa-rotate-left"></i> Reset Jadual Misi
+                            </button>
+                        </div>
+                        <div id="liveSchemaContainer" class="space-y-3 max-h-[380px] overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+
+                <!-- Panel Kanan: Aktiviti Khas / Terminal SQL + Maklum Balas Robot + Hasil Query -->
+                <div id="panelTerminal" class="lg:col-span-7 space-y-4 hidden lg:block">
+                    <div id="specialActivityBox" class="hidden cyber-card neon-border rounded-3xl p-5 sm:p-6 space-y-4"></div>
+
+                    <div id="sqlTerminalBox" class="cyber-card rounded-3xl overflow-hidden border border-cyan-500/30">
+                        <div class="bg-slate-900/95 px-4 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                                <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                                <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                                <span class="ml-2 font-mono text-xs font-bold text-cyan-300">sql_detective_terminal.sql</span>
+                            </div>
+                            <div id="ruleNoReadyQueryBadge" class="hidden px-2.5 py-0.5 rounded-md bg-rose-500/20 border border-rose-500/50 text-rose-300 text-[10px] font-extrabold uppercase">
+                                <i class="fa-solid fa-triangle-exclamation mr-1"></i> RULE #1: TIADA QUERY SIAP!
+                            </div>
+                        </div>
+
+                        <div id="scaffoldToolbar" class="px-4 py-2.5 bg-cyber-900/90 border-b border-slate-800">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                    <i class="fa-solid fa-puzzle-piece text-cyber-yellow mr-1"></i> Blok Bantuan Sintaks (Klik untuk masukkan)
+                                </span>
+                                <button onclick="app.clearEditor()" class="text-[11px] text-slate-400 hover:text-rose-300">
+                                    <i class="fa-solid fa-eraser mr-1"></i> Kosongkan
+                                </button>
+                            </div>
+                            <div id="scaffoldChips" class="flex flex-wrap gap-1.5"></div>
+                        </div>
+
+                        <div class="p-4 bg-[#050914] relative">
+                            <textarea id="sqlEditorInput" rows="6" spellcheck="false"
+                                placeholder="-- Taip arahan SQL anda di sini... Contoh: SELECT * FROM Pelajar;"
+                                class="w-full bg-transparent text-cyan-100 font-mono text-sm leading-relaxed focus:outline-none resize-y placeholder:text-slate-600"></textarea>
+
+                            <!-- Mobile SQL Quick-Bar -->
+                            <div class="mt-3 pt-2.5 border-t border-slate-800/90">
+                                <div class="text-[10px] text-slate-500 mb-1.5 flex items-center justify-between">
+                                    <span><i class="fa-solid fa-keyboard mr-1"></i> Pintasan Sintaks (Mobile Quick-Bar):</span>
+                                    <span class="hidden sm:inline font-mono">Ctrl + Enter untuk Jalankan</span>
+                                </div>
+                                <div class="flex gap-1.5 overflow-x-auto pb-1">
+                                    <button type="button" onclick="app.insertSnippet('SELECT ')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 font-mono text-xs shrink-0">SELECT</button>
+                                    <button type="button" onclick="app.insertSnippet('FROM ')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 font-mono text-xs shrink-0">FROM</button>
+                                    <button type="button" onclick="app.insertSnippet('WHERE ')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 font-mono text-xs shrink-0">WHERE</button>
+                                    <button type="button" onclick="app.insertSnippet('JOIN ')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-purple-300 font-mono text-xs shrink-0">JOIN</button>
+                                    <button type="button" onclick="app.insertSnippet('GROUP BY ')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-mono text-xs shrink-0">GROUP BY</button>
+                                    <button type="button" onclick="app.insertSnippet('HAVING ')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-mono text-xs shrink-0">HAVING</button>
+                                    <button type="button" onclick="app.insertSnippet('* ')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-mono text-xs shrink-0">*</button>
+                                    <button type="button" onclick="app.insertSnippet('= ')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-mono text-xs shrink-0">=</button>
+                                    <button type="button" onclick="app.insertSnippet('> ')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-mono text-xs shrink-0">&gt;</button>
+                                    <button type="button" onclick="app.insertSnippet('\'\'')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 font-mono text-xs shrink-0">''</button>
+                                    <button type="button" onclick="app.insertSnippet('()')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-pink-300 font-mono text-xs shrink-0">()</button>
+                                    <button type="button" onclick="app.insertSnippet(';')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-yellow-300 font-mono text-xs shrink-0">;</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="px-4 py-3 bg-slate-900/95 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                            <button onclick="app.resetMissionDatabase(true)" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-rotate-left"></i> Reset Jadual Misi
+                            </button>
+                            <button onclick="app.executeStudentSQL()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition flex items-center gap-2">
+                                <i class="fa-solid fa-play"></i> JALANKAN QUERY (RUN)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="queryFeedbackArea" class="space-y-4">
+                        <div id="robotDecoderCard" class="hidden rounded-3xl p-4 sm:p-5 border transition-all"></div>
+
+                        <div class="cyber-card rounded-3xl p-4 sm:p-5">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-bold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-table-list"></i> Hasil Perlaksanaan Query
+                                </span>
+                                <span id="resultRowCount" class="text-[11px] font-mono text-slate-400">Menunggu arahan...</span>
+                            </div>
+                            <div id="queryResultContainer" class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/70 p-4 text-xs text-slate-400">
+                                Jalankan arahan SQL di atas untuk melihat output pangkalan data.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. PORTAL & DASHBOARD PENSYARAH -->
+        <section id="viewLecturer" class="hidden space-y-6">
+            <div class="cyber-card rounded-3xl p-5 sm:p-6 border border-purple-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-purple-500/20 border border-purple-400/50 flex items-center justify-center text-purple-300 text-xl">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                    </div>
+                    <div>
+                        <span class="comic-badge text-[10px] px-2 py-0.5 rounded">PORTAL PENSYARAH SFC11603</span>
+                        <h2 class="text-xl sm:text-2xl font-black text-white mt-0.5">Command Center Pemantauan Kelas</h2>
+                        <p class="text-xs text-slate-300">Pantau pencapaian detektif, sambungkan Google Sheets, dan kawal akses bab kuliah.</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="app.exportStudentsCSV()" class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-csv"></i> Eksport Markah (CSV)
+                    </button>
+                    <button onclick="app.navigate('AutoHome')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">
+                        Kembali ke Aplikasi
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4 Kad Statistik Kelas -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="cyber-card p-4 rounded-2xl">
+                    <div class="text-xs text-slate-400">Jumlah Pelajar Aktif</div>
+                    <div id="statTotalStudents" class="text-2xl sm:text-3xl font-black text-white mt-1">0</div>
+                </div>
+                <div class="cyber-card p-4 rounded-2xl">
+                    <div class="text-xs text-slate-400">Purata XP Kelas</div>
+                    <div id="statAvgXP" class="text-2xl sm:text-3xl font-black text-cyber-neon mt-1">0 XP</div>
+                </div>
+                <div class="cyber-card p-4 rounded-2xl">
+                    <div class="text-xs text-slate-400">Kadar Penyelesaian Misi</div>
+                    <div id="statCompletionRate" class="text-2xl sm:text-3xl font-black text-cyber-yellow mt-1">0%</div>
+                </div>
+                <div class="cyber-card p-4 rounded-2xl">
+                    <div class="text-xs text-slate-400">Topik Paling Mencabar (Ralat)</div>
+                    <div id="statHardestTopic" class="text-sm sm:text-base font-black text-rose-400 mt-1.5 leading-snug">WHERE &amp; Subquery</div>
+                </div>
+            </div>
+
+            <!-- Graf Bar Visual Pencapaian Modul & Pangkat Detektif + Penapis -->
+            <div class="cyber-card rounded-3xl p-5 space-y-4 border border-cyan-500/20">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-chart-column text-cyber-neon"></i> Graf Pencapaian Modul &amp; Pangkat Detektif
+                        </h3>
+                        <p class="text-[11px] text-slate-400">Visualisasi skor XP dan tahap penyelesaian modul (daripada 14 modul) setiap pelajar.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5" id="lecturerFilterButtons">
+                        <button onclick="app.setLecturerFilter('all')" id="flt_all" class="px-3 py-1 rounded-xl text-xs font-bold bg-cyan-400 text-slate-950">Semua</button>
+                        <button onclick="app.setLecturerFilter('completed')" id="flt_completed" class="px-3 py-1 rounded-xl text-xs font-bold bg-slate-800 text-emerald-300 border border-slate-700">Tamat / Master</button>
+                        <button onclick="app.setLecturerFilter('high_err')" id="flt_high_err" class="px-3 py-1 rounded-xl text-xs font-bold bg-slate-800 text-rose-300 border border-slate-700">Ralat Tinggi (&ge; 5)</button>
+                    </div>
+                </div>
+                <div id="lecturerXPChartBars" class="space-y-2.5 max-h-56 overflow-y-auto pr-1"></div>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-8 cyber-card rounded-3xl p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-users-viewfinder text-cyber-neon"></i> Jadual Pemantauan Pelajar
+                        </h3>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input type="text" id="searchStudentInput" oninput="app.renderLecturerDashboard()" placeholder="Cari nama / no. matrik..."
+                                class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:border-cyber-neon focus:outline-none">
+                            <button onclick="app.clearDemoStudents()" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-[11px] font-semibold">
+                                Reset Data Simulasi
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-2xl border border-slate-800">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-900/90 text-slate-300 uppercase text-[10px]">
+                                <tr>
+                                    <th class="p-3">Nama &amp; No. Pendaftaran</th>
+                                    <th class="p-3">Pangkat</th>
+                                    <th class="p-3">XP</th>
+                                    <th class="p-3">Modul Selesai</th>
+                                    <th class="p-3">Cuba / Ralat</th>
+                                    <th class="p-3">Query Terakhir</th>
+                                    <th class="p-3">Masa Aktif</th>
+                                </tr>
+                            </thead>
+                            <tbody id="lecturerStudentsTbody" class="divide-y divide-slate-800/80 bg-slate-950/40"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-4 space-y-5">
+                    <!-- Sambungan Google Sheets -->
+                    <div class="cyber-card rounded-3xl p-5 space-y-3 border border-emerald-400/30">
+                        <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-table text-emerald-400"></i> Sambungan Google Sheets
+                        </h3>
+                        <p class="text-xs text-slate-400">Masukkan URL <em>Google Apps Script Web App</em> untuk menghantar dan menarik semula rekod pelajar.</p>
+                        <input type="url" id="inputGoogleSheetUrl" placeholder="https://script.google.com/macros/s/.../exec"
+                            class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-mono">
+                        <div class="flex gap-2">
+                            <button onclick="app.saveGoogleSheetUrl()" class="flex-1 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs">
+                                Simpan URL
+                            </button>
+                            <button onclick="app.pullFromGoogleSheets()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold text-xs border border-slate-700">
+                                <i class="fa-solid fa-cloud-arrow-down"></i> Muat Semula dari Google Sheets
+                            </button>
+                        </div>
+                        <div id="sheetSyncStatus" class="text-[11px] text-emerald-300"></div>
+                    </div>
+
+                    <!-- Kawalan Akses Bab Kuliah -->
+                    <div class="cyber-card rounded-3xl p-5 space-y-3">
+                        <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-unlock-keyhole text-amber-400"></i> Kawalan Akses Bab Kuliah
+                        </h3>
+                        <p class="text-xs text-slate-400">Pilih Mod Berperingkat atau buka kunci bab tertentu untuk sesi kuliah mingguan.</p>
+
+                        <label class="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer">
+                            <span class="text-xs font-bold text-white">Buka Semua 14 Modul</span>
+                            <input type="checkbox" id="chkUnlockAll" onchange="app.toggleUnlockAllModules(this.checked)" class="w-4 h-4 accent-cyan-400">
+                        </label>
+
+                        <div class="space-y-1.5 max-h-48 overflow-y-auto pr-1" id="lecturerModuleToggles"></div>
+                    </div>
+
+                    <!-- Pengurus Avatar (.webp) & Nota Lampiran Buku Komik -->
+                    <div class="cyber-card rounded-3xl p-5 space-y-3">
+                        <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-images text-pink-400"></i> Pengurus Avatar (.webp) &amp; Nota Buku
+                        </h3>
+                        <p class="text-xs text-slate-400">Watak utama sudah ditanam (<code>./Cikgu Database.webp</code>, <code>./Aiman.webp</code>, <code>./Sofea.webp</code>, <code>./Hakim.webp</code>, <code>./Robot SQL.webp</code>, <code>./Chan.webp</code>) dengan sandaran SVG automatik.</p>
+
+                        <div class="space-y-2">
+                            <label class="block text-[11px] font-bold text-cyan-300">Muat Naik Gambar Watak (.webp/.png):</label>
+                            <select id="selectAvatarChar" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white"></select>
+                            <input type="file" id="inputAvatarFile" accept="image/*" onchange="app.handleCustomAvatarUpload(event)"
+                                class="block w-full text-xs text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-cyan-500/20 file:text-cyan-300 hover:file:bg-cyan-500/30">
+                        </div>
+
+                        <div class="pt-2 border-t border-slate-800 space-y-2">
+                            <label class="block text-[11px] font-bold text-pink-300">Pautan PDF / Lampiran Komik Bab:</label>
+                            <select id="selectComicModule" onchange="app.loadComicUrlField()" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white"></select>
+                            <div class="flex gap-1.5">
+                                <input type="url" id="inputComicPdfUrl" placeholder="https://.../Chapter1.pdf"
+                                    class="flex-1 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
+                                <button onclick="app.saveComicPdfUrl()" class="px-3 py-1.5 rounded-xl bg-pink-500 text-slate-950 font-bold text-xs">Simpan</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="border-t border-slate-800/80 py-4 px-4 text-center text-xs text-slate-500">
+        SQL DETECTIVE: Misi Database • Kursus SFC11603 Database Fundamentals • Kolej Komuniti Malaysia
+    </footer>
+
+    <!-- ================= MODAL-MODAL INTERAKTIF ================= -->
+    <div id="modalLecturerPin" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="cyber-card rounded-3xl max-w-sm w-full p-6 border border-purple-400/40 space-y-4">
+            <div class="flex items-center justify-between">
+                <span class="comic-badge text-[10px] px-2 py-0.5 rounded">AKSES KAWALAN</span>
+                <button onclick="app.closeModal('modalLecturerPin')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <h3 class="text-lg font-extrabold text-white">Log Masuk Portal Pensyarah</h3>
+            <p class="text-xs text-slate-300">Masukkan Kod PIN Pensyarah untuk membuka Dashboard Pemantauan Kelas. <span class="text-purple-300 font-mono">(PIN Lalai: SFC11603 atau 1234)</span></p>
+            <input type="password" id="inputLecturerPin" placeholder="Masukkan PIN..."
+                class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono text-sm focus:border-purple-400 focus:outline-none">
+            <div id="pinErrorMsg" class="hidden text-xs text-rose-400 font-semibold">PIN tidak tepat. Cuba SFC11603 atau 1234.</div>
+            <div class="flex justify-end gap-2">
+                <button onclick="app.closeModal('modalLecturerPin')" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">Batal</button>
+                <button onclick="app.verifyLecturerPin()" class="px-5 py-2 rounded-xl bg-purple-500 hover:bg-purple-400 text-slate-950 text-xs font-extrabold">Masuk Dashboard</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalPowerCards" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="cyber-card rounded-3xl max-w-4xl w-full max-h-[88vh] flex flex-col border border-amber-400/40 overflow-hidden">
+            <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+                <div>
+                    <span class="comic-badge text-[10px] px-2 py-0.5 rounded">SQL POWER MAP</span>
+                    <h3 class="text-lg sm:text-xl font-black text-white mt-1">Album Kad Kuasa SQL Detective</h3>
+                </div>
+                <button onclick="app.closeModal('modalPowerCards')" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="powerCardsGrid" class="p-5 overflow-y-auto grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        </div>
+    </div>
+
+    <div id="modalDetectiveCode" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="cyber-card rounded-3xl max-w-xl w-full p-6 border border-cyan-400/40 space-y-4">
+            <div class="flex items-center justify-between">
+                <span class="comic-badge text-[10px] px-2 py-0.5 rounded">CHAPTER 10: DETECTIVE CODE</span>
+                <button onclick="app.closeModal('modalDetectiveCode')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <h3 class="text-xl font-black text-white">5 Langkah SQL Detective Code</h3>
+            <div class="space-y-2.5 text-xs sm:text-sm">
+                <div class="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 flex gap-3 items-center">
+                    <span class="w-8 h-8 rounded-xl bg-cyan-500/20 text-cyber-neon font-black flex items-center justify-center shrink-0">1</span>
+                    <div><strong class="text-white">FAHAMI SOALAN:</strong> <span class="text-slate-300">Baca kes dengan teliti dan kenal pasti maklumat yang diminta.</span></div>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 flex gap-3 items-center">
+                    <span class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-300 font-black flex items-center justify-center shrink-0">2</span>
+                    <div><strong class="text-white">PECAHKAN MASALAH:</strong> <span class="text-slate-300">Tentukan jadual, lajur penghubung (JOIN), syarat tapisan, atau kumpulan.</span></div>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 flex gap-3 items-center">
+                    <span class="w-8 h-8 rounded-xl bg-purple-500/20 text-purple-300 font-black flex items-center justify-center shrink-0">3</span>
+                    <div><strong class="text-white">BINA QUERY:</strong> <span class="text-slate-300">Susun sintaks SQL mengikut urutan kuasa yang betul.</span></div>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 flex gap-3 items-center">
+                    <span class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-300 font-black flex items-center justify-center shrink-0">4</span>
+                    <div><strong class="text-white">SEMAK HASIL:</strong> <span class="text-slate-300">Pastikan output jadual lengkap dan menjawab persoalan kes.</span></div>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 flex gap-3 items-center">
+                    <span class="w-8 h-8 rounded-xl bg-pink-500/20 text-pink-300 font-black flex items-center justify-center shrink-0">5</span>
+                    <div><strong class="text-white">BELAJAR DARIPADA ERROR:</strong> <span class="text-slate-300">Kesilapan bukan pengakhiran! Analisis mesej ralat &amp; perbaiki query.</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalComicReader" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="cyber-card rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col border border-pink-400/40 overflow-hidden">
+            <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+                <div>
+                    <span id="comicModalTag" class="comic-badge text-[10px] px-2 py-0.5 rounded">NOTA RINGKAS</span>
+                    <h3 id="comicModalTitle" class="text-lg font-black text-white mt-1">Nota Ringkas Lampiran Buku</h3>
+                </div>
+                <button onclick="app.closeModal('modalComicReader')" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="comicModalBody" class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm"></div>
+        </div>
+    </div>
+
+    <div id="modalCertificate" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="cyber-card rounded-3xl max-w-2xl w-full p-6 border-2 border-cyber-yellow space-y-5">
+            <div id="certificatePrintArea" class="rounded-2xl p-6 sm:p-8 bg-gradient-to-br from-slate-900 via-cyber-900 to-slate-950 border-2 border-amber-400 text-center space-y-4 relative">
+                <div class="inline-block comic-badge text-xs px-3 py-1 rounded-md">SEASON 1 MISSION COMPLETE!</div>
+                <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight">SIJIL PENCAPAIAN SQL DETECTIVE</h2>
+                <p class="text-xs text-slate-300">Kursus SFC11603 Database Fundamentals • Kolej Komuniti Malaysia</p>
+                <div class="py-3 border-y border-slate-700/80">
+                    <p class="text-xs text-slate-400">Dengan ini disahkan bahawa Detektif Pangkalan Data:</p>
+                    <div id="certStudentName" class="text-xl sm:text-2xl font-black text-cyber-neon mt-1">NAMA PELAJAR</div>
+                    <div id="certStudentMatrix" class="text-sm font-mono font-bold text-amber-300">NO. PENDAFTARAN</div>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                    Telah berjaya menyelesaikan kesemua cabaran penyiasatan pangkalan data merangkumi <strong>DDL, DML, SELECT, JOIN, GROUP BY, HAVING</strong> dan <strong>SUBQUERY</strong> dengan pangkat <strong id="certRank" class="text-cyber-yellow">Master SQL Detective</strong> (<span id="certXP">0</span> XP).
+                </p>
+                <div class="pt-3 flex items-center justify-around text-xs text-slate-400">
+                    <div>
+                        <div class="font-bold text-pink-300">Cikgu Database</div>
+                        <div>Pembimbing Misi SFC11603</div>
+                    </div>
+                    <div>
+                        <div id="certDate" class="font-mono text-white"></div>
+                        <div>Tarikh Tamat Misi</div>
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button onclick="app.closeModal('modalCertificate')" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">Tutup</button>
+                <button onclick="window.print()" class="px-5 py-2 rounded-xl bg-cyber-yellow text-slate-950 text-xs font-black flex items-center gap-1.5">
+                    <i class="fa-solid fa-print"></i> Cetak / Simpan PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= LOGIK APLIKASI, ENJIN SQL & GOOGLE SHEETS ================= -->
+    <script type="module">
+        // Sandaran memori sepanjang sesi pelayar agar tahan semasa refresh dalam iframe/sandbox
+        if (!window.__SQLDET_MEMORY__) {
+            window.__SQLDET_MEMORY__ = {
+                students: {},
+                settings: null,
+                avatars: {},
+                activeMatrix: null
+            };
+        }
+
+        // Laluan imej watak utama yang telah dimuat naik
+        const CHARACTER_ASSET_PATHS = {
+            cikgu: './Cikgu Database.webp',
+            aiman: './Aiman.webp',
+            sofea: './Sofea.webp',
+            hakim: './Hakim.webp',
+            robot: './Robot SQL.webp',
+            chan: './Chan.webp'
+        };
+
+        const CHARACTERS = {
+            cikgu: {
+                id: 'cikgu', name: 'Cikgu Database', role: 'Pensyarah Pembimbing', badgeColor: '#f472b6',
+                svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="120" fill="#0f172a"/><circle cx="60" cy="60" r="48" fill="none" stroke="#f472b6" stroke-width="2"/><text x="60" y="66" font-size="22" font-weight="900" fill="#fbcfe8" text-anchor="middle">CD</text><rect x="24" y="90" width="72" height="16" rx="4" fill="#facc15"/><text x="60" y="101" font-size="8" font-weight="800" fill="#0f172a" text-anchor="middle">Cikgu DB</text></svg>`
+            },
+            aiman: {
+                id: 'aiman', name: 'Aiman', role: 'Cepat Faham & Fokus Logik', badgeColor: '#38bdf8',
+                svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="120" fill="#0b1936"/><circle cx="60" cy="60" r="48" fill="none" stroke="#38bdf8" stroke-width="2"/><text x="60" y="66" font-size="22" font-weight="900" fill="#7dd3fc" text-anchor="middle">AM</text><rect x="24" y="90" width="72" height="16" rx="4" fill="#facc15"/><text x="60" y="101" font-size="8" font-weight="800" fill="#0f172a" text-anchor="middle">Aiman</text></svg>`
+            },
+            sofea: {
+                id: 'sofea', name: 'Sofea', role: 'Pakar Analisis & Subquery', badgeColor: '#c084fc',
+                svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="120" fill="#121336"/><circle cx="60" cy="60" r="48" fill="none" stroke="#c084fc" stroke-width="2"/><text x="60" y="66" font-size="22" font-weight="900" fill="#e9d5ff" text-anchor="middle">SF</text><rect x="24" y="90" width="72" height="16" rx="4" fill="#facc15"/><text x="60" y="101" font-size="8" font-weight="800" fill="#0f172a" text-anchor="middle">Sofea</text></svg>`
+            },
+            hakim: {
+                id: 'hakim', name: 'Hakim', role: 'Selalu Banyak Soalan', badgeColor: '#facc15',
+                svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="120" fill="#0b1936"/><circle cx="60" cy="60" r="48" fill="none" stroke="#facc15" stroke-width="2"/><text x="60" y="66" font-size="22" font-weight="900" fill="#fde047" text-anchor="middle">HK</text><rect x="24" y="90" width="72" height="16" rx="4" fill="#facc15"/><text x="60" y="101" font-size="8" font-weight="800" fill="#0f172a" text-anchor="middle">Hakim</text></svg>`
+            },
+            robot: {
+                id: 'robot', name: 'Robot SQL', role: 'Rakan AI Detektif Kita', badgeColor: '#00d2ff',
+                svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="120" fill="#061229"/><circle cx="60" cy="60" r="48" fill="none" stroke="#00d2ff" stroke-width="2"/><text x="60" y="66" font-size="20" font-weight="900" fill="#00d2ff" text-anchor="middle">SQL</text><rect x="24" y="90" width="72" height="16" rx="4" fill="#facc15"/><text x="60" y="101" font-size="8" font-weight="800" fill="#0f172a" text-anchor="middle">Robot SQL</text></svg>`
+            },
+            chan: {
+                id: 'chan', name: 'Chan', role: 'Pakar Struktur & Semakan Ralat', badgeColor: '#22d3ee',
+                svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="120" fill="#0b1936"/><circle cx="60" cy="60" r="48" fill="none" stroke="#22d3ee" stroke-width="2"/><text x="60" y="66" font-size="22" font-weight="900" fill="#67e8f9" text-anchor="middle">CH</text><rect x="24" y="90" width="72" height="16" rx="4" fill="#facc15"/><text x="60" y="101" font-size="8" font-weight="800" fill="#0f172a" text-anchor="middle">Chan</text></svg>`
+            }
+        };
+
+        function makeSideCharacter(id, name, role, bgHex) {
+            return {
+                id, name, role, badgeColor: bgHex,
+                svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="120" fill="#0f172a"/><circle cx="60" cy="52" r="30" fill="${bgHex}" fill-opacity="0.24" stroke="${bgHex}" stroke-width="2.5"/><text x="60" y="60" font-size="23" font-family="sans-serif" font-weight="900" fill="#ffffff" text-anchor="middle">${name.slice(0,2).toUpperCase()}</text><rect x="22" y="90" width="76" height="16" rx="4" fill="#facc15"/><text x="60" y="101" font-size="8.5" font-family="sans-serif" font-weight="800" fill="#0f172a" text-anchor="middle">${name}</text></svg>`
+            };
+        }
+
+        Object.assign(CHARACTERS, {
+            ayien: makeSideCharacter('ayien', 'Ayien', 'Detektif Side Case 01', '#f472b6'),
+            sarah: makeSideCharacter('sarah', 'Sarah', 'Detektif Side Case 01', '#38bdf8'),
+            rima: makeSideCharacter('rima', 'Rima', 'Detektif Side Case 02', '#fb7185'),
+            victor: makeSideCharacter('victor', 'Victor', 'Detektif Side Case 02', '#60a5fa'),
+            faris: makeSideCharacter('faris', 'Faris', 'Rakan Semak PK', '#34d399'),
+            amin: makeSideCharacter('amin', 'Amin', 'Detektif Side Case 03', '#fbbf24'),
+            jenny: makeSideCharacter('jenny', 'Jenny', 'Detektif Side Case 04', '#a78bfa'),
+            prithy: makeSideCharacter('prithy', 'Prithy', 'Detektif Side Case 04', '#fb923c'),
+            liyana: makeSideCharacter('liyana', 'Liyana', 'Detektif Side Case 04', '#2dd4bf')
+        });
+
+        const MODULES = [
+            {
+                id: 'CH01', code: 'CHAPTER 1', type: 'chapter', title: 'Kenali Database (DDL)',
+                quote: '"Sebelum mencari data, kita bina tempat untuk menyimpannya."',
+                powerName: 'DDL Architect (CREATE, ALTER, DROP)', powerSyntax: 'CREATE TABLE ... | ALTER TABLE ... ADD ...', dbName: 'KOLEJ',
+                bookNotes: [
+                    { label: 'Struktur Jadual', note: 'TABLE menyimpan data dalam Baris (Row = 1 rekod) & Lajur (Column = jenis maklumat). PRIMARY KEY memastikan setiap rekod unik.' },
+                    { label: 'Arahan DDL', note: 'CREATE (bina database/table), ALTER (ubah struktur: ADD, RENAME, MODIFY), DROP (padam column/table secara kekal).' }
+                ],
+                initSQL: ``,
+                missions: [
+                    {
+                        id: 'CH01_M1', tag: 'MISI 1: BINA TABLE', title: 'Cipta Struktur Jadual Pelajar', xp: 100,
+                        desc: 'Bina jadual bernama <code>Pelajar</code> yang mempunyai 4 lajur: <code>IDPelajar VARCHAR(10) PRIMARY KEY</code>, <code>Nama VARCHAR(100)</code>, <code>Program VARCHAR(50)</code>, dan <code>Semester INT</code>.',
+                        hint: 'Gunakan: <code>CREATE TABLE Pelajar (IDPelajar VARCHAR(10) PRIMARY KEY, Nama VARCHAR(100), Program VARCHAR(50), Semester INT);</code>',
+                        chips: ['CREATE TABLE Pelajar (', 'IDPelajar VARCHAR(10) PRIMARY KEY,', 'Nama VARCHAR(100),', 'Program VARCHAR(50),', 'Semester INT', ');'],
+                        dialogues: [
+                            { speaker: 'cikgu', text: 'Selamat datang ke Makmal Komputer Kolej Komuniti! Hari ini kita perlu mengurus maklumat 500 orang pelajar.' },
+                            { speaker: 'hakim', text: '500 orang?! Nak cari dalam fail kertas satu-satu ke, cikgu?' },
+                            { speaker: 'robot', text: 'Kita gunakan SQL DDL untuk membina struktur TABLE Pelajar terlebih dahulu!' }
+                        ],
+                        validate: (ctx) => {
+                            const cols = ctx.getTableColumns('Pelajar');
+                            if (!cols.length) return { ok: false, msg: 'Jadual <code>Pelajar</code> belum wujud. Gunakan <code>CREATE TABLE Pelajar (...)</code>.' };
+                            const needed = ['idpelajar', 'nama', 'program', 'semester'];
+                            const lowerCols = cols.map(c => c.name.toLowerCase());
+                            const missing = needed.filter(n => !lowerCols.includes(n));
+                            if (missing.length > 0) return { ok: false, msg: `Lajur berikut masih tiada: <b>${missing.join(', ')}</b>.` };
+                            return { ok: true, msg: 'CASE SOLVED! Struktur jadual Pelajar berjaya dibina!' };
+                        }
+                    },
+                    {
+                        id: 'CH01_BOSS', tag: 'FINAL BOSS: DATABASE EMERGENCY!', isBoss: true, title: 'Tambah Lajur E-mel Pelajar', xp: 150,
+                        resetSQL: `DROP TABLE IF EXISTS Pelajar; CREATE TABLE Pelajar (IDPelajar VARCHAR(10) PRIMARY KEY, Nama VARCHAR(100), Program VARCHAR(50), Semester INT); INSERT INTO Pelajar VALUES ('P001','Aiman','STM',2), ('P002','Siti','STM',1), ('P003','Kumar','MM',3);`,
+                        desc: 'Tambah lajur baharu bernama <code>Email</code> berjenis <code>VARCHAR(100)</code> pada jadual <code>Pelajar</code> sedia ada menggunakan <code>ALTER TABLE</code>.',
+                        hint: 'Gunakan: <code>ALTER TABLE Pelajar ADD Email VARCHAR(100);</code>',
+                        chips: ['ALTER TABLE Pelajar', 'ADD', 'Email', 'VARCHAR(100);'],
+                        dialogues: [
+                            { speaker: 'cikgu', text: 'DATABASE EMERGENCY! Kolej mahu menambah alamat e-mel pelajar ke jadual Pelajar.' },
+                            { speaker: 'aiman', text: 'Tak perlu bina jadual baru! Gunakan ALTER TABLE Pelajar ADD Email VARCHAR(100);' }
+                        ],
+                        validate: (ctx) => {
+                            const cols = ctx.getTableColumns('Pelajar').map(c => c.name.toLowerCase());
+                            if (!cols.includes('email')) return { ok: false, msg: 'Lajur <code>Email</code> belum ditemui. Gunakan <code>ALTER TABLE Pelajar ADD Email VARCHAR(100);</code>.' };
+                            return { ok: true, msg: 'FINAL BOSS DEFEATED! Lajur Email berjaya ditambah!' };
+                        }
+                    }
+                ]
+            },
+            {
+                id: 'SC01', code: 'SIDE CASE 01', type: 'sidecase', title: 'Integriti Data (INT vs VARCHAR)',
+                quote: '"Nama ialah teks... kenapa database anggap nombor?"',
+                powerName: 'Data Integrity Guardian', powerSyntax: 'ALTER TABLE ... MODIFY COLUMN ... VARCHAR(100)', dbName: 'KOLEJ',
+                strictIntColumns: { pelajar: ['id', 'nama'] },
+                bookNotes: [
+                    { label: 'INT vs VARCHAR', note: 'INT hanya untuk nombor bulat. VARCHAR untuk teks/huruf/simbol (cth: nama, program).' },
+                    { label: 'Baiki Struktur', note: 'Gunakan ALTER TABLE Pelajar MODIFY COLUMN Nama VARCHAR(100); tanpa memadam jadual.' }
+                ],
+                initSQL: `CREATE TABLE Pelajar (ID INT PRIMARY KEY, Nama INT, Program VARCHAR(50));`,
+                missions: [
+                    {
+                        id: 'SC01_M1', tag: 'KES DATA TAK BOLEH MASUK!', title: 'Baiki Jenis Data Lajur Nama & Masukkan Rekod Ayien', xp: 140,
+                        desc: '1) Baiki lajur <code>Nama</code> (yang tersalah sebagai <code>INT</code>) kepada <code>VARCHAR(100)</code> dengan <code>ALTER TABLE Pelajar MODIFY COLUMN Nama VARCHAR(100);</code>.<br>2) Kemudian masukkan rekod: <code>INSERT INTO Pelajar VALUES (1, \'Ayien\', \'STM\');</code>.',
+                        hint: 'Jalankan ALTER dahulu, diikuti INSERT rekod Ayien.',
+                        chips: ['ALTER TABLE Pelajar', 'MODIFY COLUMN Nama VARCHAR(100);', "INSERT INTO Pelajar VALUES (1, 'Ayien', 'STM');"],
+                        dialogues: [
+                            { speaker: 'ayien', text: 'Eh?! Kenapa nama aku tak boleh masuk? Keluar Incorrect integer value!' },
+                            { speaker: 'chan', text: 'Lajur Nama ditetapkan sebagai INT! Jom baiki dengan ALTER TABLE MODIFY COLUMN.' }
+                        ],
+                        validate: (ctx) => {
+                            if (ctx.strictIntCols['pelajar']?.includes('nama')) {
+                                return { ok: false, msg: 'Lajur <code>Nama</code> masih berjenis <b>INT</b>! Jalankan <code>ALTER TABLE Pelajar MODIFY COLUMN Nama VARCHAR(100);</code> dahulu.' };
+                            }
+                            const rows = ctx.queryRows("SELECT * FROM Pelajar WHERE LOWER(Nama) = 'ayien'");
+                            if (!rows.length) {
+                                return { ok: true, partial: true, msg: 'STRUKTUR DIKEMAS KINI! Sekarang jalankan <code>INSERT INTO Pelajar VALUES (1, \'Ayien\', \'STM\');</code>.' };
+                            }
+                            return { ok: true, msg: 'CASE SOLVED! Integriti data terjaga apabila struktur jenis data tepat!' };
+                        }
+                    }
+                ]
+            },
+            {
+                id: 'CH02', code: 'CHAPTER 2', type: 'chapter', title: 'Isi dan Urus Data (DML)',
+                quote: '"Selepas mempunyai rumah, kita perlu mengisinya."',
+                powerName: 'DML Master (INSERT, UPDATE, DELETE)', powerSyntax: 'INSERT INTO ... | UPDATE ... WHERE | DELETE ... WHERE', dbName: 'KOLEJ',
+                bookNotes: [
+                    { label: 'Arahan DML', note: 'INSERT INTO (tambah rekod), UPDATE ... SET (kemas kini data), DELETE FROM (padam rekod).' },
+                    { label: 'Amaran WHERE', note: 'Tanpa WHERE, UPDATE mengubah SEMUA baris dan DELETE memadam SEMUA rekod!' }
+                ],
+                initSQL: `CREATE TABLE Pelajar (IDPelajar VARCHAR(10) PRIMARY KEY, Nama VARCHAR(100), Program VARCHAR(50), Semester INT); INSERT INTO Pelajar VALUES ('P001', 'Aiman', 'STM', 2), ('P002', 'Siti', 'STM', 1), ('P003', 'Kumar', 'STM', 3);`,
+                missions: [
+                    {
+                        id: 'CH02_M1', tag: 'MISI 1: INSERT INTO', title: 'Tambah Pelajar Baharu (Hakim)', xp: 100,
+                        desc: 'Masukkan rekod pelajar baharu: <code>\'P004\'</code>, <code>\'Hakim\'</code>, <code>\'STM\'</code>, Semester <code>2</code>.',
+                        hint: 'Gunakan: <code>INSERT INTO Pelajar (IDPelajar, Nama, Program, Semester) VALUES (\'P004\', \'Hakim\', \'STM\', 2);</code>',
+                        chips: ['INSERT INTO Pelajar', '(IDPelajar, Nama, Program, Semester)', 'VALUES', "('P004', 'Hakim', 'STM', 2);"],
+                        dialogues: [
+                            { speaker: 'cikgu', text: 'Selamat datang ke dunia DML! Kita masukkan maklumat pelajar baharu ke jadual Pelajar.' },
+                            { speaker: 'hakim', text: 'Saya nak masukkan rekod saya sendiri!' }
+                        ],
+                        validate: (ctx) => {
+                            const rows = ctx.queryRows("SELECT * FROM Pelajar WHERE IDPelajar = 'P004'");
+                            if (!rows.length) return { ok: false, msg: 'Rekod <code>P004 (Hakim)</code> belum ditemui.' };
+                            return { ok: true, msg: 'CASE SOLVED! Rekod P004 Hakim berjaya dimasukkan!' };
+                        }
+                    },
+                    {
+                        id: 'CH02_M2', tag: 'MISI 2: UPDATE + WHERE', title: 'Kemas Kini Semester Hakim Kepada 3', xp: 110,
+                        desc: 'Kemas kini <code>Semester = 3</code> bagi pelajar <code>WHERE IDPelajar = \'P004\'</code>.',
+                        hint: 'Gunakan: <code>UPDATE Pelajar SET Semester = 3 WHERE IDPelajar = \'P004\';</code>',
+                        chips: ['UPDATE Pelajar', 'SET Semester = 3', "WHERE IDPelajar = 'P004';"],
+                        dialogues: [
+                            { speaker: 'hakim', text: 'Cikgu! Saya dah naik Semester 3.' },
+                            { speaker: 'robot', text: 'DATABASE ALERT! Jangan lupa WHERE supaya pelajar lain tidak turut bertukar ke Semester 3!' }
+                        ],
+                        validate: (ctx) => {
+                            const hakim = ctx.queryRows("SELECT Semester FROM Pelajar WHERE IDPelajar = 'P004'");
+                            if (!hakim.length || Number(hakim[0].Semester) !== 3) return { ok: false, msg: 'Semester Hakim (P004) belum dikemas kini kepada 3.' };
+                            return { ok: true, msg: 'CASE SOLVED! Semester Hakim dikemas kini ke 3!' };
+                        }
+                    },
+                    {
+                        id: 'CH02_BOSS', tag: 'FINAL BOSS: PADAM REKOD', isBoss: true, title: 'Padam Rekod P002 Dengan Selamat', xp: 150,
+                        desc: 'Padamkan hanya rekod pelajar <code>WHERE IDPelajar = \'P002\'</code>.',
+                        hint: 'Gunakan: <code>DELETE FROM Pelajar WHERE IDPelajar = \'P002\';</code>',
+                        chips: ['DELETE FROM Pelajar', "WHERE IDPelajar = 'P002';"],
+                        dialogues: [
+                            { speaker: 'aiman', text: 'Hati-hati! DELETE tanpa WHERE akan memadamkan semua rekod dalam jadual!' }
+                        ],
+                        validate: (ctx) => {
+                            const p2 = ctx.queryRows("SELECT * FROM Pelajar WHERE IDPelajar = 'P002'");
+                            if (p2.length > 0) return { ok: false, msg: 'Rekod P002 masih wujud dalam jadual.' };
+                            return { ok: true, msg: 'FINAL BOSS DEFEATED! Anda menguasai INSERT, UPDATE dan DELETE!' };
+                        }
+                    }
+                ]
+            },
+            {
+                id: 'SC02', code: 'SIDE CASE 02', type: 'sidecase', title: 'Primary Key: Kes ID Berulang!',
+                quote: '"Satu ID hanya untuk satu rekod sahaja!"',
+                powerName: 'Primary Key Enforcer', powerSyntax: 'PRIMARY KEY = Unik & Tidak Berulang', dbName: 'KOLEJ',
+                bookNotes: [{ label: 'Keunikan PK', note: 'PRIMARY KEY tidak boleh berulang (Duplicate entry). Satu ID = Satu rekod.' }],
+                initSQL: `CREATE TABLE Pelajar (IDPelajar VARCHAR(10) PRIMARY KEY, Nama VARCHAR(100), Program VARCHAR(50), Semester INT, Markah INT); INSERT INTO Pelajar VALUES ('P001','Aiman','STM',2,85), ('P002','Siti','STM',1,78), ('P003','Kumar','STM',3,92), ('P004','Hakim','STM',3,67), ('P005','Aina','SVM',2,88), ('P006','Farid','SVM',1,75);`,
+                missions: [
+                    {
+                        id: 'SC02_M1', tag: 'KES ID BERULANG!', title: 'Masukkan Rekod Rima Dengan ID Unik P007', xp: 130,
+                        desc: 'Masukkan rekod <strong>Rima</strong> (<code>\'STM\'</code>, Semester <code>2</code>, Markah <code>82</code>) menggunakan ID baharu <code>\'P007\'</code>.',
+                        hint: 'Gunakan: <code>INSERT INTO Pelajar VALUES (\'P007\', \'Rima\', \'STM\', 2, 82);</code>',
+                        chips: ['INSERT INTO Pelajar', 'VALUES', "('P007', 'Rima', 'STM', 2, 82);"],
+                        dialogues: [
+                            { speaker: 'rima', text: 'Kenapa guna ID P004 keluar Duplicate entry for key PRIMARY?' },
+                            { speaker: 'faris', text: 'P001–P006 sudah digunakan. Gunakan ID unik baharu iaitu P007!' }
+                        ],
+                        validate: (ctx) => {
+                            const rows = ctx.queryRows("SELECT * FROM Pelajar WHERE IDPelajar = 'P007'");
+                            if (!rows.length) return { ok: false, msg: 'Rekod dengan ID unik <code>P007</code> belum ditemui.' };
+                            return { ok: true, msg: 'CASE SOLVED! Rekod Rima dengan ID P007 berjaya disimpan!' };
+                        }
+                    }
+                ]
+            },
+            {
+                id: 'CH03', code: 'CHAPTER 3', type: 'chapter', title: 'Mencari Data (SELECT & WHERE)',
+                quote: '"Data sudah ada. Sekarang... mari kita cari!"',
+                powerName: 'SQL Magic Formula (SELECT-FROM-WHERE)', powerSyntax: 'SELECT [Apa] FROM [Mana] WHERE [Syarat];', dbName: 'KOLEJ',
+                bookNotes: [
+                    { label: 'Formula Asas', note: 'SELECT = lajur (* untuk semua). FROM = jadual. WHERE = syarat penapis (AND untuk gabung syarat).' },
+                    { label: 'Tanda Petik', note: "Nilai teks perlu tanda petik (cth: 'STM'), nombor tidak perlu (cth: > 80)." }
+                ],
+                initSQL: `CREATE TABLE Pelajar (IDPelajar VARCHAR(10) PRIMARY KEY, Nama VARCHAR(100), Program VARCHAR(50), Semester INT, Markah INT); INSERT INTO Pelajar VALUES ('P001','Aiman','STM',2,85), ('P002','Siti','STM',1,78), ('P003','Kumar','STM',3,92), ('P004','Hakim','STM',3,67), ('P005','Aina','SVM',2,88), ('P006','Farid','SVM',1,75);`,
+                missions: [
+                    {
+                        id: 'CH03_M1', tag: 'MISI 1: SAYA NAK SEMUA!', title: 'Paparkan Semua Maklumat Pelajar', xp: 90,
+                        desc: 'Paparkan semua lajur daripada jadual <code>Pelajar</code> menggunakan simbol <code>*</code>.',
+                        hint: 'Gunakan: <code>SELECT * FROM Pelajar;</code>',
+                        chips: ['SELECT', '*', 'FROM', 'Pelajar;'],
+                        dialogues: [{ speaker: 'cikgu', text: 'Gunakan SQL Magic Formula: SELECT * FROM Pelajar; untuk melihat semua data.' }],
+                        validate: (ctx) => (!ctx.lastResult || ctx.lastResult.values.length !== 6) ? { ok: false, msg: 'Gunakan <code>SELECT * FROM Pelajar;</code> untuk memaparkan kesemua 6 rekod.' } : { ok: true, msg: 'CASE SOLVED! Semua rekod jadual Pelajar dipaparkan!' }
+                    },
+                    {
+                        id: 'CH03_M2', tag: 'MISI 2: PENAPIS MARKAH', title: 'Cari Pelajar Dengan Markah > 80', xp: 110,
+                        desc: 'Paparkan <code>Nama, Markah</code> bagi pelajar yang mendapat <code>Markah > 80</code>.',
+                        hint: 'Gunakan: <code>SELECT Nama, Markah FROM Pelajar WHERE Markah > 80;</code>',
+                        chips: ['SELECT Nama, Markah', 'FROM Pelajar', 'WHERE', 'Markah > 80;'],
+                        dialogues: [{ speaker: 'aiman', text: 'WHERE bertindak seperti penapis menggunakan operator perbandingan (>).' }],
+                        validate: (ctx) => (!ctx.lastResult || ctx.lastResult.values.length !== 3) ? { ok: false, msg: 'Keputusan mesti memaparkan 3 pelajar dengan Markah > 80.' } : { ok: true, msg: 'CASE SOLVED! 3 pelajar cemerlang dengan markah > 80 ditemui!' }
+                    },
+                    {
+                        id: 'CH03_BOSS', tag: 'FINAL BOSS: GABUNGAN SYARAT', isBoss: true, title: 'Pelajar Program STM Dengan Markah > 80', xp: 150,
+                        desc: 'Cari <code>Nama</code> pelajar daripada program <code>\'STM\'</code> <strong>DAN</strong> <code>Markah > 80</code>.',
+                        hint: 'Gunakan: <code>SELECT Nama FROM Pelajar WHERE Program = \'STM\' AND Markah > 80;</code>',
+                        chips: ['SELECT Nama', 'FROM Pelajar', "WHERE Program = 'STM'", 'AND', 'Markah > 80;'],
+                        dialogues: [{ speaker: 'robot', text: 'Gabungkan syarat dengan AND dan letakkan \'STM\' dalam tanda petik tunggal.' }],
+                        validate: (ctx) => {
+                            if (!ctx.lastResult) return { ok: false, msg: 'Sila jalankan query anda.' };
+                            const names = ctx.lastResult.values.map(v => String(v[0]).toLowerCase()).sort();
+                            if (names.length !== 2 || names[0] !== 'aiman' || names[1] !== 'kumar') return { ok: false, msg: 'Hasil mesti memaparkan <b>Aiman</b> dan <b>Kumar</b>.' };
+                            return { ok: true, msg: 'FINAL BOSS DEFEATED! Chapter 3 selesai!' };
+                        }
+                    }
+                ]
+            },
+            {
+                id: 'CH04', code: 'CHAPTER 4', type: 'chapter', title: 'Tapis & Susun Data',
+                quote: '"Bukan sekadar mencari... kita perlu mencari dengan tepat!"',
+                powerName: 'Filter & Sort Power (DISTINCT, ORDER BY, LIKE, BETWEEN, IN)', powerSyntax: 'SELECT DISTINCT ... | WHERE ... LIKE / BETWEEN | ORDER BY ... DESC', dbName: 'KOLEJ',
+                bookNotes: [
+                    { label: 'Distinct & Sort', note: 'DISTINCT buang nilai berulang. ORDER BY susun: ASC (menaik/A-Z) atau DESC (menurun).' },
+                    { label: 'LIKE, BETWEEN, IN', note: "LIKE 'A%' (wildcard %), BETWEEN 70 AND 90 (termasuk hujung), IN ('STM','SVM')." }
+                ],
+                initSQL: `CREATE TABLE Pelajar (IDPelajar VARCHAR(10) PRIMARY KEY, Nama VARCHAR(100), Program VARCHAR(50), Semester INT, Markah INT); INSERT INTO Pelajar VALUES ('P001','Aiman','STM',2,85), ('P002','Siti','STM',1,78), ('P003','Kumar','STM',3,92), ('P004','Hakim','STM',3,67), ('P005','Aina','SVM',2,88), ('P006','Farid','SVM',1,75);`,
+                missions: [
+                    {
+                        id: 'CH04_M1', tag: 'MISI 1: DISTINCT', title: 'Senarai Program Unik Tanpa Ulangan', xp: 100,
+                        desc: 'Paparkan senarai <code>Program</code> yang unik menggunakan <code>DISTINCT</code>.',
+                        hint: 'Gunakan: <code>SELECT DISTINCT Program FROM Pelajar;</code>',
+                        chips: ['SELECT', 'DISTINCT', 'Program', 'FROM Pelajar;'],
+                        dialogues: [{ speaker: 'hakim', text: 'Kenapa STM keluar berulang kali? Jom guna DISTINCT!' }],
+                        validate: (ctx) => (!ctx.lastSQL.toUpperCase().includes('DISTINCT') || !ctx.lastResult || ctx.lastResult.values.length !== 2) ? { ok: false, msg: 'Gunakan <code>DISTINCT</code> untuk memaparkan 2 program unik.' } : { ok: true, msg: 'CASE SOLVED! DISTINCT buang nilai berulang!' }
+                    },
+                    {
+                        id: 'CH04_M2', tag: 'MISI 2: LIKE + ORDER BY', title: 'Cari Nama Bermula Huruf A & Susun Abjad', xp: 120,
+                        desc: 'Cari <code>Nama</code> bermula <code>\'A\'</code> (<code>LIKE \'A%\'</code>) dan susun abjad (<code>ORDER BY Nama ASC</code>).',
+                        hint: 'Gunakan: <code>SELECT Nama FROM Pelajar WHERE Nama LIKE \'A%\' ORDER BY Nama ASC;</code>',
+                        chips: ['SELECT Nama', 'FROM Pelajar', "WHERE Nama LIKE 'A%'", 'ORDER BY Nama ASC;'],
+                        dialogues: [{ speaker: 'robot', text: 'Wildcard % mewakili sifar atau lebih aksara.' }],
+                        validate: (ctx) => (!ctx.lastResult || ctx.lastResult.values.length !== 2 || String(ctx.lastResult.values[0][0]) !== 'Aiman') ? { ok: false, msg: 'Paparkan Aiman dan Aina tersusun abjad ASC.' } : { ok: true, msg: 'CASE SOLVED! LIKE + ORDER BY berjaya!' }
+                    },
+                    {
+                        id: 'CH04_BOSS', tag: 'FINAL BOSS: PERMOHONAN KOLEJ', isBoss: true, title: 'Pelajar STM Markah 70–95 Susunan Tertinggi', xp: 160,
+                        desc: 'Cari <code>Nama, Markah</code> program <code>\'STM\'</code>, markah <code>BETWEEN 70 AND 95</code>, susun menurun (<code>ORDER BY Markah DESC</code>).',
+                        hint: 'Gunakan: <code>SELECT Nama, Markah FROM Pelajar WHERE Program = \'STM\' AND Markah BETWEEN 70 AND 95 ORDER BY Markah DESC;</code>',
+                        chips: ['SELECT Nama, Markah', 'FROM Pelajar', "WHERE Program = 'STM'", 'AND Markah BETWEEN 70 AND 95', 'ORDER BY Markah DESC;'],
+                        dialogues: [{ speaker: 'cikgu', text: 'Gabungkan WHERE, BETWEEN, dan ORDER BY DESC untuk misi akhir Chapter 4.' }],
+                        validate: (ctx) => (!ctx.lastResult || ctx.lastResult.values.length !== 3 || String(ctx.lastResult.values[0][0]) !== 'Kumar') ? { ok: false, msg: 'Pastikan 3 pelajar STM (Kumar 92, Aiman 85, Siti 78) disusun DESC.' } : { ok: true, msg: 'FINAL BOSS DEFEATED! Chapter 4 selesai!' }
+                    }
+                ]
+            },
+            {
+                id: 'SC03', code: 'SIDE CASE 03 (VBE)', type: 'sidecase', title: 'Susun & Tapis + Nilai Empati',
+                quote: '"Kawan seperjalanan, bukan pesaing. Belajar bersama lebih mudah!"',
+                powerName: 'VBE Empathy & Teamwork Badge', powerSyntax: 'SELECT (Apa) + FROM (Dari Mana) + WHERE (Yang Mana)', dbName: 'KOLEJ',
+                bookNotes: [{ label: 'Nota VBE & Logik', note: 'SELECT (Apa), FROM (Dari mana), WHERE (Syarat). Saling membantu menjadikan pembelajaran lebih mudah.' }],
+                initSQL: `CREATE TABLE Pelajar (IDPelajar VARCHAR(10) PRIMARY KEY, Nama VARCHAR(100), Program VARCHAR(50), Markah INT); INSERT INTO Pelajar VALUES ('P001','Aiman','STM',85), ('P002','Siti','STM',78), ('P003','Kumar','STM',92), ('P004','Hadi','SAK',84), ('P005','Nurul','SAK',88);`,
+                missions: [
+                    {
+                        id: 'SC03_VBE', tag: 'VBE INTERAKTIF: EMPATI & KERJASAMA', activityType: 'vbe', title: 'Bantu Amin Memahami Logik Perpustakaan SQL', xp: 100,
+                        desc: 'Amin masih keliru fungsi <code>FROM</code> dan <code>WHERE</code>. Pilih tindakan detektif yang berempati!',
+                        vbeScenario: {
+                            question: 'Amin bertanya: "Aku faham SELECT... tapi FROM tu kita cari apa sebenarnya? Dan WHERE ni database tu nak pergi mana?" Apakah respons terbaik?',
+                            options: [
+                                { text: 'Ketawakan Amin kerana soalan itu terlalu asas.', correct: false, feedback: 'Mentertawakan rakan membuatkan mereka takut bertanya.' },
+                                { text: 'Terangkan dengan analogi perpustakaan: SELECT = APA dicari, FROM = DARI jadual mana, WHERE = syarat memilih.', correct: true, feedback: 'TEPAT! Nilai Empati & Kerjasama menjadikan pembelajaran lebih mudah.' }
+                            ]
+                        },
+                        dialogues: [{ speaker: 'chan', text: 'Tak apa Amin, kita semua sedang belajar. Mari bantu sama-sama!' }]
+                    },
+                    {
+                        id: 'SC03_M2', tag: 'LATIHAN BERSAMA AMIN & CHAN', title: 'Cari Pelajar Program SAK Dengan Markah > 80', xp: 120,
+                        desc: 'Cari <code>Nama</code> pelajar daripada program <code>\'SAK\'</code> yang mendapat <code>Markah > 80</code>.',
+                        hint: 'Gunakan: <code>SELECT Nama FROM Pelajar WHERE Program = \'SAK\' AND Markah > 80;</code>',
+                        chips: ['SELECT Nama', 'FROM Pelajar', "WHERE Program = 'SAK'", 'AND Markah > 80;'],
+                        dialogues: [{ speaker: 'hakim', text: 'Jom kita uji dua syarat dengan AND bersama-sama!' }],
+                        validate: (ctx) => {
+                            if (!ctx.lastResult) return { ok: false, msg: 'Jalankan query anda.' };
+                            const names = ctx.lastResult.values.map(v => String(v[0]).toLowerCase()).sort();
+                            return (names.length === 2 && names[0] === 'hadi' && names[1] === 'nurul') ? { ok: true, msg: 'CASE SOLVED! Team SQL Detective!' } : { ok: false, msg: 'Hasil mesti memaparkan Hadi dan Nurul.' };
+                        }
+                    }
+                ]
+            },
+            {
+                id: 'CH05', code: 'CHAPTER 5', type: 'chapter', title: 'Kira & Analisis Data (Aggregate)',
+                quote: '"Bukan sekadar tahu datanya... kita nak tahu jumlahnya!"',
+                powerName: 'Aggregate Calculator (COUNT, SUM, AVG, MIN, MAX)', powerSyntax: 'SELECT COUNT(*), SUM(...), AVG(...), MIN(...), MAX(...)', dbName: 'KOLEJ',
+                bookNotes: [
+                    { label: '5 Fungsi Aggregate', note: 'COUNT() kira baris, SUM() jumlah nilai, AVG() purata, MIN() terendah, MAX() tertinggi.' },
+                    { label: 'Integriti (VBE)', note: 'Jujur membina diri sendiri. Markah mengukur hasil, nilai membentuk diri.' }
+                ],
+                initSQL: `CREATE TABLE Pelajar (IDPelajar VARCHAR(10) PRIMARY KEY, Nama VARCHAR(100), Program VARCHAR(50), Semester INT, Markah INT); INSERT INTO Pelajar VALUES ('P001','Aiman','STM',2,85), ('P002','Siti','STM',1,78), ('P003','Kumar','STM',3,92), ('P004','Hakim','STM',3,67), ('P005','Aina','SVM',2,88), ('P006','Farid','SVM',1,75);`,
+                missions: [
+                    {
+                        id: 'CH05_MATCH', tag: 'AKTIVITI 1: MATCHING GAME', activityType: 'matching', title: 'Padankan Soalan Dengan Fungsi Aggregate SQL', xp: 110,
+                        desc: 'Padankan soalan pengiraan dengan fungsi SQL yang tepat.',
+                        pairs: [
+                            { q: '1. Berapa orang pelajar dalam jadual?', ans: 'COUNT()' },
+                            { q: '2. Berapakah jumlah keseluruhan markah?', ans: 'SUM()' },
+                            { q: '3. Berapakah nilai purata markah pelajar?', ans: 'AVG()' },
+                            { q: '4. Apakah nilai markah paling rendah?', ans: 'MIN()' },
+                            { q: '5. Apakah nilai markah paling tinggi?', ans: 'MAX()' }
+                        ],
+                        dialogues: [{ speaker: 'sofea', text: 'Fahami maksud soalan dahulu sebelum memilih fungsi aggregate!' }]
+                    },
+                    {
+                        id: 'CH05_VBE', tag: 'AKTIVITI 2: VBE KEJUJURAN', activityType: 'vbe', title: 'VBE Interlude: Pilihan Kita (Integriti Akademik)', xp: 100,
+                        desc: 'Hakim ternampak jawapan rakan di skrin sebelah. Apakah pilihan berintegriti?',
+                        vbeScenario: {
+                            question: 'Hakim menyalin query rakan sebelah tetapi tidak faham maksudnya. Apakah tindakan terbaik?',
+                            options: [
+                                { text: 'Hantar sahaja jawapan yang disalin.', correct: false, feedback: 'Meniru tidak membantu anda memahami logik SQL.' },
+                                { text: 'Padam jawapan salinan, tanya cikgu dengan jujur, dan cuba bina sendiri.', correct: true, feedback: 'INTEGRITI TERBUKTI! Jujur -> Belajar -> Berkembang!' }
+                            ]
+                        },
+                        dialogues: [{ speaker: 'robot', text: 'Nilai diri seseorang detektif terserlah apabila tiada siapa melihat.' }]
+                    },
+                    {
+                        id: 'CH05_BOSS', tag: 'FINAL BOSS: LAPORAN PRESTASI STM', isBoss: true, title: 'Kira Bilangan, Purata & Markah Tertinggi Pelajar STM', xp: 160,
+                        desc: 'Paparkan <code>COUNT(*)</code>, <code>AVG(Markah)</code>, dan <code>MAX(Markah)</code> khusus untuk <code>WHERE Program = \'STM\'</code>.',
+                        hint: 'Gunakan: <code>SELECT COUNT(*), AVG(Markah), MAX(Markah) FROM Pelajar WHERE Program = \'STM\';</code>',
+                        chips: ['SELECT', 'COUNT(*),', 'AVG(Markah),', 'MAX(Markah)', 'FROM Pelajar', "WHERE Program = 'STM';"],
+                        dialogues: [{ speaker: 'cikgu', text: 'WHERE tapis rekod STM dahulu, kemudian fungsi aggregate mengira!' }],
+                        validate: (ctx) => {
+                            if (!ctx.lastResult || ctx.lastResult.values.length !== 1) return { ok: false, msg: 'Hasil mesti memaparkan 1 baris ringkasan.' };
+                            const vals = ctx.lastResult.values[0].map(v => Number(v));
+                            if (!vals.includes(4) || !vals.some(v => Math.abs(v - 80.5) < 0.05) || !vals.includes(92)) {
+                                return { ok: false, msg: 'Pastikan nilai COUNT(*) = 4, AVG(Markah) = 80.5, dan MAX(Markah) = 92.' };
+                            }
+                            return { ok: true, msg: 'FINAL BOSS DEFEATED! Aggregate Power Unlocked!' };
+                        }
+                    }
+                ]
+            },
+            {
+                id: 'CH06', code: 'CHAPTER 6', type: 'chapter', title: 'Kumpul & Tapis (GROUP BY & HAVING)',
+                quote: '"Bukan setiap rekod. Kali ini... kita lihat kumpulan!"',
+                powerName: 'Group Analyst (GROUP BY & HAVING)', powerSyntax: 'GROUP BY [Lajur] HAVING [Syarat Agregat]', dbName: 'KOLEJ',
+                bookNotes: [
+                    { label: 'GROUP BY', note: 'Mengumpulkan rekod bernilai sama (cth: GROUP BY Program).' },
+                    { label: 'WHERE vs HAVING', note: 'WHERE tapis baris SEBELUM kumpulan; HAVING tapis hasil kumpulan SELEPAS GROUP BY.' }
+                ],
+                initSQL: `CREATE TABLE Pelajar (ID VARCHAR(10) PRIMARY KEY, Nama VARCHAR(100), Program VARCHAR(50), Semester INT, Markah INT); INSERT INTO Pelajar VALUES ('P001','Aiman','STM',1,78), ('P002','Siti','STM',2,85), ('P003','Kumar','STM',3,92), ('P004','Hakim','STM',3,67), ('P005','Lina','SVM',1,79), ('P006','Farah','SVM',2,84);`,
+                missions: [
+                    {
+                        id: 'CH06_M1', tag: 'MISI 1: GROUP BY + COUNT', title: 'Kira Bilangan Pelajar Bagi Setiap Program', xp: 110,
+                        desc: 'Paparkan <code>Program</code> dan <code>COUNT(*)</code> bagi setiap program menggunakan <code>GROUP BY Program</code>.',
+                        hint: 'Gunakan: <code>SELECT Program, COUNT(*) AS JumlahPelajar FROM Pelajar GROUP BY Program;</code>',
+                        chips: ['SELECT Program, COUNT(*) AS JumlahPelajar', 'FROM Pelajar', 'GROUP BY Program;'],
+                        dialogues: [{ speaker: 'sofea', text: 'GROUP BY mengumpulkan mengikut program, COUNT(*) mengira setiap kumpulan!' }],
+                        validate: (ctx) => (!ctx.lastSQL.toUpperCase().includes('GROUP BY') || !ctx.lastResult || ctx.lastResult.values.length !== 2) ? { ok: false, msg: 'Gunakan <code>GROUP BY Program</code> bersama <code>COUNT(*)</code>.' } : { ok: true, msg: 'CASE SOLVED! Kumpul & kira mengikut program berjaya!' }
+                    },
+                    {
+                        id: 'CH06_M2', tag: 'MISI 2: TAPIS KUMPULAN (HAVING)', title: 'Cari Program Dengan Lebih Daripada 2 Pelajar', xp: 130,
+                        desc: 'Tapis kumpulan supaya hanya program dengan <code>COUNT(*) > 2</code> dipaparkan menggunakan <code>HAVING</code>.',
+                        hint: 'Gunakan: <code>SELECT Program, COUNT(*) AS JumlahPelajar FROM Pelajar GROUP BY Program HAVING COUNT(*) > 2;</code>',
+                        chips: ['SELECT Program, COUNT(*) AS JumlahPelajar', 'FROM Pelajar', 'GROUP BY Program', 'HAVING COUNT(*) > 2;'],
+                        dialogues: [{ speaker: 'robot', text: 'HAVING menapis hasil kumpulan selepas GROUP BY!' }],
+                        validate: (ctx) => (!ctx.lastSQL.toUpperCase().includes('HAVING') || !ctx.lastResult || ctx.lastResult.values.length !== 1) ? { ok: false, msg: 'Gunakan <code>HAVING COUNT(*) > 2</code>.' } : { ok: true, msg: 'CASE SOLVED! HAVING berjaya menapis kumpulan STM!' }
+                    },
+                    {
+                        id: 'CH06_BOSS', tag: 'FINAL BOSS: ANALISIS KUMPULAN', isBoss: true, title: 'Program >= 2 Pelajar & Purata > 80', xp: 170,
+                        desc: 'Paparkan <code>Program, COUNT(*), AVG(Markah)</code> bagi kumpulan dengan <code>HAVING COUNT(*) >= 2 AND AVG(Markah) > 80</code>.',
+                        hint: 'Gunakan: <code>SELECT Program, COUNT(*) AS JumlahPelajar, AVG(Markah) AS PurataMarkah FROM Pelajar GROUP BY Program HAVING COUNT(*) >= 2 AND AVG(Markah) > 80;</code>',
+                        chips: ['SELECT Program, COUNT(*), AVG(Markah)', 'FROM Pelajar', 'GROUP BY Program', 'HAVING COUNT(*) >= 2', 'AND AVG(Markah) > 80;'],
+                        dialogues: [{ speaker: 'cikgu', text: 'Gabungkan syarat agregat di dalam HAVING untuk Final Boss Chapter 6!' }],
+                        validate: (ctx) => {
+                            const up = ctx.lastSQL.toUpperCase();
+                            return (up.includes('GROUP BY') && up.includes('HAVING') && ctx.lastResult?.values.length === 2)
+                                ? { ok: true, msg: 'FINAL BOSS DEFEATED! Chapter 6 selesai!' }
+                                : { ok: false, msg: 'Pastikan guna <code>GROUP BY</code>, <code>HAVING COUNT(*) >= 2 AND AVG(Markah) > 80</code>.' };
+                        }
+                    }
+                ]
+            },
+            {
+                id: 'CH07', code: 'CHAPTER 7', type: 'chapter', title: 'Jambatan Data (JOIN)',
+                quote: '"Apabila data berada di tempat yang berbeza, kita perlukan jambatan."',
+                powerName: 'Bridge Builder (INNER, LEFT, RIGHT JOIN)', powerSyntax: 'FROM Pelajar INNER JOIN Program ON Pelajar.IDProgram = Program.IDProgram', dbName: 'KOLEJ',
+                bookNotes: [
+                    { label: 'JOIN & ON', note: 'JOIN menggabungkan jadual; ON menentukan lajur penghubung (Pelajar.IDProgram = Program.IDProgram).' },
+                    { label: 'Jenis JOIN', note: 'INNER JOIN (sepadan kedua-dua jadual), LEFT JOIN (semua jadual kiri + NULL), RIGHT JOIN (semua jadual kanan + NULL).' }
+                ],
+                initSQL: `CREATE TABLE Program (IDProgram VARCHAR(10) PRIMARY KEY, NamaProgram VARCHAR(100)); INSERT INTO Program VALUES ('P01','Teknologi Maklumat'), ('P02','Multimedia'), ('P03','Rekabentuk Grafik'); CREATE TABLE Pelajar (IDPelajar VARCHAR(10) PRIMARY KEY, Nama VARCHAR(100), IDProgram VARCHAR(10)); INSERT INTO Pelajar VALUES ('P001','Aiman','P01'), ('P002','Siti','P01'), ('P003','Kumar','P02'), ('P004','Hakim','P03'), ('P005','Ali',NULL);`,
+                missions: [
+                    {
+                        id: 'CH07_M1', tag: 'MISI 1: LEFT JOIN', title: 'Papar Semua Pelajar Termasuk Yang Tiada Program', xp: 130,
+                        desc: 'Gunakan <code>LEFT JOIN</code> untuk memaparkan <code>Pelajar.Nama</code> dan <code>Program.NamaProgram</code> termasuk Ali (<code>NULL</code>).',
+                        hint: 'Gunakan: <code>SELECT Pelajar.Nama, Program.NamaProgram FROM Pelajar LEFT JOIN Program ON Pelajar.IDProgram = Program.IDProgram;</code>',
+                        chips: ['SELECT Pelajar.Nama, Program.NamaProgram', 'FROM Pelajar', 'LEFT JOIN Program', 'ON Pelajar.IDProgram = Program.IDProgram;'],
+                        dialogues: [{ speaker: 'cikgu', text: 'LEFT JOIN mengekalkan semua rekod jadual kiri (Pelajar).' }],
+                        validate: (ctx) => (!ctx.lastSQL.toUpperCase().includes('LEFT JOIN') || !ctx.lastResult || ctx.lastResult.values.length !== 5) ? { ok: false, msg: 'Gunakan <code>LEFT JOIN</code> supaya kesemua 5 pelajar dipaparkan.' } : { ok: true, msg: 'CASE SOLVED! LEFT JOIN berjaya!' }
+                    },
+                    {
+                        id: 'CH07_BOSS', tag: 'FINAL BOSS: JOIN + WHERE + ORDER BY', isBoss: true, title: 'Pelajar Teknologi Maklumat Mengikut Abjad', xp: 170,
+                        desc: 'Gabungkan <code>Pelajar</code> &amp; <code>Program</code> (<code>INNER JOIN</code>), tapis <code>WHERE Program.NamaProgram = \'Teknologi Maklumat\'</code>, dan susun <code>ORDER BY Pelajar.Nama ASC</code>.',
+                        hint: 'Gunakan: <code>SELECT Pelajar.Nama, Program.NamaProgram FROM Pelajar INNER JOIN Program ON Pelajar.IDProgram = Program.IDProgram WHERE Program.NamaProgram = \'Teknologi Maklumat\' ORDER BY Pelajar.Nama ASC;</code>',
+                        chips: ['SELECT Pelajar.Nama, Program.NamaProgram', 'FROM Pelajar', 'INNER JOIN Program', 'ON Pelajar.IDProgram = Program.IDProgram', "WHERE Program.NamaProgram = 'Teknologi Maklumat'", 'ORDER BY Pelajar.Nama ASC;'],
+                        dialogues: [{ speaker: 'robot', text: 'JOIN sambungkan, WHERE tapis, ORDER BY susun!' }],
+                        validate: (ctx) => (!ctx.lastResult || ctx.lastResult.values.length !== 2 || String(ctx.lastResult.values[0][0]) !== 'Aiman') ? { ok: false, msg: 'Paparkan Aiman dan Siti tersusun ASC untuk Teknologi Maklumat.' } : { ok: true, msg: 'FINAL BOSS DEFEATED! JOIN Mission Complete!' }
+                    }
+                ]
+            },
+            {
+                id: 'SC04', code: 'SIDE CASE 04', type: 'sidecase', title: 'Kes Data Terpisah! (JOIN & ON)',
+                quote: '"Dua query berasingan masih tidak menyatukan maklumat!"',
+                powerName: 'Connection Detective Badge', powerSyntax: 'JOIN [Jadual2] ON [Jadual1.Kunci] = [Jadual2.Kunci]', dbName: 'KOLEJ',
+                bookNotes: [{ label: 'Satu Paparan', note: 'Gunakan INNER JOIN ... ON untuk menyatukan maklumat daripada dua jadual dalam satu hasil query.' }],
+                initSQL: `CREATE TABLE Program (IDProgram VARCHAR(10) PRIMARY KEY, NamaProgram VARCHAR(100)); INSERT INTO Program VALUES ('P01','Teknologi Maklumat'), ('P02','Multimedia'); CREATE TABLE Pelajar (IDPelajar VARCHAR(10) PRIMARY KEY, Nama VARCHAR(100), IDProgram VARCHAR(10)); INSERT INTO Pelajar VALUES ('P001','Aiman','P01'), ('P002','Siti','P01'), ('P003','Kumar','P02'), ('P004','Hakim','P02');`,
+                missions: [
+                    {
+                        id: 'SC04_M1', tag: 'THE MISSING CONNECTION', title: 'Satukan Jadual Pelajar & Program Dalam Satu Paparan', xp: 130,
+                        desc: 'Paparkan <code>Pelajar.Nama</code> dan <code>Program.NamaProgram</code> dalam satu hasil menggunakan <code>INNER JOIN ... ON</code>.',
+                        hint: 'Gunakan: <code>SELECT Pelajar.Nama, Program.NamaProgram FROM Pelajar INNER JOIN Program ON Pelajar.IDProgram = Program.IDProgram;</code>',
+                        chips: ['SELECT Pelajar.Nama, Program.NamaProgram', 'FROM Pelajar', 'INNER JOIN Program', 'ON Pelajar.IDProgram = Program.IDProgram;'],
+                        dialogues: [{ speaker: 'liyana', text: 'Kita gunakan IDProgram sebagai penghubung di dalam syarat ON!' }],
+                        validate: (ctx) => (!ctx.lastSQL.toUpperCase().includes('JOIN') || !ctx.lastResult || ctx.lastResult.columns.length < 2) ? { ok: false, msg: 'Gabungkan Pelajar dan Program dengan <code>INNER JOIN ... ON</code>.' } : { ok: true, msg: 'CASE SOLVED! Jambatan data berjaya dibina!' }
+                    }
+                ]
+            },
+            {
+                id: 'CH08', code: 'CHAPTER 8', type: 'chapter', title: 'Misi Dalam Misi (Subquery)',
+                quote: '"Untuk mendapatkan satu jawapan... selesaikan satu soalan dahulu!"',
+                powerName: 'Subquery Master (Nested Query)', powerSyntax: 'WHERE Markah > (SELECT AVG(Markah) FROM Pelajar)', dbName: 'KOLEJ',
+                bookNotes: [
+                    { label: 'Query Dalam & Luar', note: 'Subquery (dalam kurungan) dijalankan dahulu, hasilnya digunakan oleh query luar secara dinamik.' },
+                    { label: 'Tip Elak Ralat', note: 'Jangan tulis WHERE Markah > AVG(Markah); gunakan Subquery (SELECT AVG(Markah) ...).' }
+                ],
+                initSQL: `CREATE TABLE Pelajar (ID VARCHAR(10) PRIMARY KEY, Nama VARCHAR(100), Program VARCHAR(50), Markah INT); INSERT INTO Pelajar VALUES ('P001','Aiman','STM',85), ('P002','Siti','STM',78), ('P003','Kumar','STM',92), ('P004','Hakim','STM',67), ('P005','Aina','SVM',88), ('P006','Farid','SVM',75);`,
+                missions: [
+                    {
+                        id: 'CH08_M1', tag: 'MISI 1: SUBQUERY + AVG', title: 'Pelajar Dengan Markah Melebihi Purata Keseluruhan', xp: 140,
+                        desc: 'Cari <code>Nama, Markah</code> pelajar yang mendapat markah lebih tinggi daripada purata menggunakan Subquery <code>(SELECT AVG(Markah) FROM Pelajar)</code>.',
+                        hint: 'Gunakan: <code>SELECT Nama, Markah FROM Pelajar WHERE Markah > (SELECT AVG(Markah) FROM Pelajar);</code>',
+                        chips: ['SELECT Nama, Markah', 'FROM Pelajar', 'WHERE Markah > (', 'SELECT AVG(Markah) FROM Pelajar', ');'],
+                        dialogues: [{ speaker: 'robot', text: 'Subquery mengira purata dahulu, kemudian query luar menapis!' }],
+                        validate: (ctx) => ((ctx.lastSQL.toUpperCase().match(/SELECT/g) || []).length < 2 || !ctx.lastResult || ctx.lastResult.values.length !== 3) ? { ok: false, msg: 'Gunakan Subquery <code>(SELECT AVG(Markah) FROM Pelajar)</code>.' } : { ok: true, msg: 'CASE SOLVED! Subquery + AVG berjaya!' }
+                    },
+                    {
+                        id: 'CH08_M2', tag: 'MISI 2: MISI SOFEA KEMBALI!', title: 'Pelajar Dengan Markah Lebih Tinggi Daripada Hakim', xp: 150,
+                        desc: 'Cari <code>Nama, Markah</code> pelajar yang mendapat markah lebih tinggi daripada markah <code>\'Hakim\'</code> secara dinamik.',
+                        hint: 'Gunakan: <code>SELECT Nama, Markah FROM Pelajar WHERE Markah > (SELECT Markah FROM Pelajar WHERE Nama = \'Hakim\');</code>',
+                        chips: ['SELECT Nama, Markah', 'FROM Pelajar', 'WHERE Markah > (', "SELECT Markah FROM Pelajar WHERE Nama = 'Hakim'", ');'],
+                        dialogues: [{ speaker: 'sofea', text: 'Assalamualaikum semua! Jom cari pelajar dengan markah melebihi Hakim secara dinamik.' }],
+                        validate: (ctx) => ((ctx.lastSQL.toUpperCase().match(/SELECT/g) || []).length < 2 || !ctx.lastResult || ctx.lastResult.values.length !== 5) ? { ok: false, msg: 'Gunakan Subquery mencari markah Hakim.' } : { ok: true, msg: 'CASE SOLVED! Misi Sofea selesai!' }
+                    },
+                    {
+                        id: 'CH08_BOSS', tag: 'FINAL BOSS: MARKAH TERTINGGI', isBoss: true, title: 'Cari Pelajar Terbaik Menggunakan Subquery MAX()', xp: 170,
+                        desc: 'Cari <code>Nama, Markah</code> pelajar dengan markah tertinggi menggunakan Subquery <code>(SELECT MAX(Markah) FROM Pelajar)</code>.',
+                        hint: 'Gunakan: <code>SELECT Nama, Markah FROM Pelajar WHERE Markah = (SELECT MAX(Markah) FROM Pelajar);</code>',
+                        chips: ['SELECT Nama, Markah', 'FROM Pelajar', 'WHERE Markah = (', 'SELECT MAX(Markah) FROM Pelajar', ');'],
+                        dialogues: [{ speaker: 'hakim', text: 'Gunakan tanda = dengan (SELECT MAX(Markah) FROM Pelajar)!' }],
+                        validate: (ctx) => (!ctx.lastResult || ctx.lastResult.values.length !== 1 || String(ctx.lastResult.values[0][0]) !== 'Kumar') ? { ok: false, msg: 'Hasil mesti memaparkan <b>Kumar (92)</b>.' } : { ok: true, msg: 'FINAL BOSS DEFEATED! Subquery dikuasai!' }
+                    }
+                ]
+            },
+            {
+                id: 'CH09', code: 'CHAPTER 9', type: 'chapter', noScaffold: true, title: 'Database Alert (SQL Challenge)',
+                quote: '"Rule #1: Tiada Query Siap! Pilih strategi SQL berdasarkan masalah."',
+                powerName: 'SQL Combo Strategist', powerSyntax: 'JOIN + WHERE + GROUP BY + HAVING + SUBQUERY + ORDER BY', dbName: 'KOLEJ',
+                bookNotes: [{ label: 'Strategi Gabungan', note: 'Pecahkan masalah: JOIN jadual → WHERE tapis baris → GROUP BY/HAVING kumpulan → SUBQUERY dinamik → ORDER BY susun.' }],
+                initSQL: `CREATE TABLE Program (IDProgram VARCHAR(10) PRIMARY KEY, NamaProgram VARCHAR(100)); INSERT INTO Program VALUES ('STM','Teknologi Maklumat'), ('SVM','Multimedia'), ('SAB','Administrasi Perniagaan'); CREATE TABLE Pelajar (IDPelajar VARCHAR(10) PRIMARY KEY, Nama VARCHAR(100), IDProgram VARCHAR(10), Markah INT); INSERT INTO Pelajar VALUES ('P001','Aiman','STM',85), ('P002','Siti','STM',78), ('P003','Kumar','STM',92), ('P004','Hakim','STM',67), ('P005','Aina','SVM',88), ('P006','Farid','SVM',75);`,
+                missions: [
+                    {
+                        id: 'CH09_M1', tag: 'CLUE COMBO ATTACK', title: 'Pelajar Teknologi Maklumat Melebihi Purata Keseluruhan', xp: 180,
+                        desc: '<strong>RULE #1: Tiada Blok Bantuan!</strong> Cari <code>Pelajar.Nama</code> dan <code>Pelajar.Markah</code> dalam <code>\'Teknologi Maklumat\'</code> yang melebihi purata keseluruhan, disusun <code>DESC</code>.',
+                        hint: 'Gabungkan <code>INNER JOIN</code>, <code>WHERE Program.NamaProgram = \'Teknologi Maklumat\' AND Pelajar.Markah > (SELECT AVG(Markah) FROM Pelajar)</code>, dan <code>ORDER BY Pelajar.Markah DESC</code>.',
+                        chips: [],
+                        dialogues: [{ speaker: 'cikgu', text: 'RULE #1: Tiada query siap! Fahami soalan, pecahkan masalah, dan bina sendiri.' }],
+                        validate: (ctx) => (!ctx.lastResult || ctx.lastResult.values.length !== 2 || String(ctx.lastResult.values[0][0]) !== 'Kumar') ? { ok: false, msg: 'Gabungkan JOIN, Subquery AVG, dan ORDER BY DESC untuk memaparkan Kumar (92) dan Aiman (85).' } : { ok: true, msg: 'CASE SOLVED! SQL Combo Attack berjaya!' }
+                    },
+                    {
+                        id: 'CH09_BOSS', tag: 'THE FINAL CHALLENGE', isBoss: true, title: 'Program Dengan Purata Melebihi Purata Keseluruhan', xp: 200,
+                        desc: 'Cari <code>Program.NamaProgram</code> dan <code>AVG(Pelajar.Markah)</code> bagi program yang mempunyai purata melebihi purata keseluruhan (<code>GROUP BY</code> + <code>HAVING</code> + <code>Subquery</code>).',
+                        hint: 'Gunakan <code>INNER JOIN</code>, <code>GROUP BY Program.NamaProgram</code>, dan <code>HAVING AVG(Pelajar.Markah) > (SELECT AVG(Markah) FROM Pelajar)</code>.',
+                        chips: [],
+                        dialogues: [{ speaker: 'sofea', text: 'Bandingkan purata setiap kumpulan dengan Subquery purata keseluruhan di dalam HAVING!' }],
+                        validate: (ctx) => {
+                            const up = ctx.lastSQL.toUpperCase();
+                            return (up.includes('GROUP BY') && up.includes('HAVING') && (up.match(/SELECT/g) || []).length >= 2 && ctx.lastResult?.values.length >= 1)
+                                ? { ok: true, msg: 'FINAL BOSS DEFEATED! Bersedia untuk Chapter 10!' }
+                                : { ok: false, msg: 'Pastikan guna <code>GROUP BY</code>, <code>HAVING</code>, dan <code>Subquery</code>.' };
+                        }
+                    }
+                ]
+            },
+            {
+                id: 'CH10', code: 'CHAPTER 10 (FINALE)', type: 'chapter', noScaffold: true, title: 'Final Database Mission',
+                quote: '"Kes terakhir. Jawapan terakhir. Satu pasukan, satu misi!"',
+                powerName: 'Master SQL Detective Code', powerSyntax: 'Faham -> Pecahkan -> Bina -> Semak -> Belajar Daripada Error', dbName: 'STUDENT_DB',
+                bookNotes: [{ label: '4 Kes Berangkai', note: 'CASE 01: JOIN+COUNT+GROUP BY | CASE 02: JOIN+AVG+GROUP BY | CASE 03: HAVING+Subquery AVG | CASE 04: Pelajar terbaik program terpilih.' }],
+                initSQL: `CREATE TABLE Program (IDProgram VARCHAR(10) PRIMARY KEY, NamaProgram VARCHAR(100)); INSERT INTO Program VALUES ('P01','Teknologi Maklumat'), ('P02','Multimedia'); CREATE TABLE Pelajar (IDPelajar VARCHAR(10) PRIMARY KEY, Nama VARCHAR(100), IDProgram VARCHAR(10), Markah INT); INSERT INTO Pelajar VALUES ('S01','Aina','P01',88), ('S02','Amir','P01',78), ('S03','Danial','P01',85), ('S04','Sara','P02',81), ('S05','Hafiz','P02',82), ('S06','Syafiq','P02',71);`,
+                missions: [
+                    {
+                        id: 'CH10_C1', tag: 'CASE 01: KIRA PELAJAR', title: 'Berapa Orang Pelajar Dalam Setiap Program?', xp: 150,
+                        desc: '<strong>CASE 01:</strong> Paparkan <code>Program.NamaProgram</code> dan <code>COUNT(*)</code> bagi setiap program.',
+                        hint: 'Gunakan <code>INNER JOIN</code>, <code>COUNT(*)</code>, dan <code>GROUP BY Program.NamaProgram</code>.',
+                        chips: [],
+                        dialogues: [{ speaker: 'cikgu', text: 'FAIL TERAKHIR: 4 soalan berangkai dalam STUDENT_DB. Mulakan dengan CASE 01!' }],
+                        validate: (ctx) => (!ctx.lastResult || ctx.lastResult.values.length !== 2 || !ctx.lastSQL.toUpperCase().includes('COUNT')) ? { ok: false, msg: 'Gunakan INNER JOIN, COUNT(*), dan GROUP BY Program.NamaProgram.' } : { ok: true, msg: 'CASE SOLVED! CASE 01 berjaya!' }
+                    },
+                    {
+                        id: 'CH10_C2', tag: 'CASE 02: PURATA PROGRAM', title: 'Apakah Purata Markah Setiap Program?', xp: 150,
+                        desc: '<strong>CASE 02:</strong> Paparkan <code>Program.NamaProgram</code> dan <code>AVG(Pelajar.Markah)</code> bagi setiap program.',
+                        hint: 'Gunakan <code>INNER JOIN</code>, <code>AVG(Pelajar.Markah)</code>, dan <code>GROUP BY Program.NamaProgram</code>.',
+                        chips: [],
+                        dialogues: [{ speaker: 'hakim', text: 'CASE 02: Kira purata markah setiap program dengan AVG dan GROUP BY!' }],
+                        validate: (ctx) => (!ctx.lastResult || ctx.lastResult.values.length !== 2 || !ctx.lastSQL.toUpperCase().includes('AVG')) ? { ok: false, msg: 'Gunakan INNER JOIN, AVG(Pelajar.Markah), dan GROUP BY Program.NamaProgram.' } : { ok: true, msg: 'CASE SOLVED! CASE 02 berjaya!' }
+                    },
+                    {
+                        id: 'CH10_C3', tag: 'CASE 03: SIAPA LEBIH TINGGI?', title: 'Program Dengan Purata Melebihi Purata Keseluruhan', xp: 180,
+                        desc: '<strong>CASE 03:</strong> Cari program yang mempunyai purata lebih tinggi daripada purata keseluruhan (<code>HAVING</code> + <code>Subquery AVG</code>).',
+                        hint: 'Gunakan <code>HAVING AVG(Pelajar.Markah) > (SELECT AVG(Markah) FROM Pelajar)</code>.',
+                        chips: [],
+                        dialogues: [{ speaker: 'aiman', text: 'Bandingkan purata setiap program dengan purata semua pelajar!' }],
+                        validate: (ctx) => (!ctx.lastResult || ctx.lastResult.values.length !== 1 || !String(ctx.lastResult.values[0][0]).toLowerCase().includes('teknologi')) ? { ok: false, msg: 'Hasil mesti memaparkan program <b>Teknologi Maklumat</b>.' } : { ok: true, msg: 'CASE SOLVED! Teknologi Maklumat ditemui!' }
+                    },
+                    {
+                        id: 'CH10_BOSS', tag: 'CASE 04: FINAL BOSS MUSIM 1', isBoss: true, title: 'Siapakah Pelajar Terbaik Dalam Program Tersebut?', xp: 250,
+                        desc: '<strong>CASE 04 (Kes Terakhir):</strong> Cari <code>Pelajar.Nama</code> dan <code>Pelajar.Markah</code> bagi pelajar markah tertinggi dalam program <code>\'Teknologi Maklumat\'</code>!',
+                        hint: 'Gunakan <code>INNER JOIN</code>, tapis <code>\'Teknologi Maklumat\'</code>, dan cari markah maksimum (88).',
+                        chips: [],
+                        dialogues: [{ speaker: 'sofea', text: 'Kita dah tahu programnya Teknologi Maklumat! Sekarang cari siapa pelajar terbaiknya!' }],
+                        validate: (ctx) => {
+                            if (!ctx.lastResult || ctx.lastResult.values.length !== 1) return { ok: false, msg: 'Hasil mestilah 1 baris pelajar terbaik Teknologi Maklumat.' };
+                            const rowStr = ctx.lastResult.values[0].map(v => String(v).toLowerCase());
+                            if (!rowStr.includes('aina') || !rowStr.includes('88')) return { ok: false, msg: 'Pelajar terbaik Teknologi Maklumat ialah <b>Aina (88)</b>.' };
+                            return { ok: true, isSeasonFinale: true, msg: 'FINAL BOSS DEFEATED! AINA (88)! SEASON 1 MISSION COMPLETE!' };
+                        }
+                    }
+                ]
+            }
+        ];
+
+        function getRankByXP(xp) {
+            if (xp >= 1800) return 'Master SQL Detective';
+            if (xp >= 1200) return 'Pakar Analisis Data';
+            if (xp >= 700) return 'Detektif Kanan';
+            if (xp >= 300) return 'Detektif Muda';
+            return 'Kadet Data';
+        }
+
+        const DEMO_STUDENTS = [
+            { matrix: '01DDT24F1001', name: 'Muhammad Aiman bin Razak', xp: 1920, rank: 'Master SQL Detective', completedModules: ['CH01','SC01','CH02','SC02','CH03','CH04','SC03','CH05','CH06','CH07','SC04','CH08','CH09','CH10'], completedMissions: [], attempts: 32, errors: 3, lastQuery: "SELECT Pelajar.Nama, Pelajar.Markah FROM Pelajar INNER JOIN Program ON Pelajar.IDProgram = Program.IDProgram WHERE Program.NamaProgram = 'Teknologi Maklumat' AND Pelajar.Markah = (SELECT MAX(Pelajar.Markah) FROM Pelajar INNER JOIN Program ON Pelajar.IDProgram = Program.IDProgram WHERE Program.NamaProgram = 'Teknologi Maklumat');", lastActive: 'Simulasi Kelas', isDemo: true },
+            { matrix: '01DDT24F1008', name: 'Sofea binti Kamal', xp: 1420, rank: 'Pakar Analisis Data', completedModules: ['CH01','SC01','CH02','SC02','CH03','CH04','SC03','CH05','CH06','CH07','SC04'], completedMissions: [], attempts: 24, errors: 2, lastQuery: "SELECT Pelajar.Nama, Program.NamaProgram FROM Pelajar INNER JOIN Program ON Pelajar.IDProgram = Program.IDProgram;", lastActive: 'Simulasi Kelas', isDemo: true },
+            { matrix: '01DDT24F1014', name: 'Muhammad Hakim bin Salleh', xp: 860, rank: 'Detektif Kanan', completedModules: ['CH01','SC01','CH02','SC02','CH03','CH04','SC03'], completedMissions: [], attempts: 29, errors: 11, lastQuery: "SELECT Nama, Markah FROM Pelajar WHERE Program = 'STM' AND Markah BETWEEN 70 AND 95 ORDER BY Markah DESC;", lastActive: 'Simulasi Kelas', isDemo: true }
+        ];
+
+        const app = {
+            SQL: null,
+            db: null,
+            currentStudent: null,
+            allStudentsMap: {},
+            lecturerFilter: 'all',
+            classSettings: {
+                pin: 'SFC11603',
+                unlockAll: false,
+                unlockedModules: ['CH01'],
+                comicUrls: {},
+                googleSheetUrl: ''
+            },
+            customAvatars: {},
+            activeModuleIndex: 0,
+            activeMissionIndex: 0,
+            activeDialogueIndex: 0,
+            strictIntCols: {},
+            lastSQL: '',
+            lastResult: null,
+            selectedMatchLeft: null,
+            matchedPairs: {},
+
+            async init() {
+                this.loadPersistentState();
+                this.renderLandingCharacters();
+                this.populateLecturerSelects();
+                this.bindKeyboardShortcuts();
+
+                try {
+                    if (typeof window.initSqlJs === 'function') {
+                        this.SQL = await window.initSqlJs({
+                            locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${file}`
+                        });
+                    }
+                } catch (err) {
+                    console.error('Ralat memuatkan SQL.js:', err);
+                }
+
+                this.updateCloudBadge();
+
+                const savedMatrix = window.__SQLDET_MEMORY__.activeMatrix || localStorage.getItem('sqldet_active_matrix');
+                if (savedMatrix && this.allStudentsMap[savedMatrix]) {
+                    this.currentStudent = this.allStudentsMap[savedMatrix];
+                    this.updateHeaderUI();
+                    this.navigate('map');
+                } else {
+                    this.navigate('login');
+                }
+            },
+
+            loadPersistentState() {
+                try {
+                    const av = localStorage.getItem('sqldet_custom_avatars');
+                    if (av) this.customAvatars = JSON.parse(av);
+                } catch (e) {}
+                Object.assign(this.customAvatars, window.__SQLDET_MEMORY__.avatars || {});
+
+                try {
+                    const st = localStorage.getItem('sqldet_class_settings');
+                    if (st) Object.assign(this.classSettings, JSON.parse(st));
+                } catch (e) {}
+                if (window.__SQLDET_MEMORY__.settings) {
+                    Object.assign(this.classSettings, window.__SQLDET_MEMORY__.settings);
+                }
+
+                let loadedStudents = {};
+                try {
+                    const ls = localStorage.getItem('sqldet_students_db');
+                    if (ls) loadedStudents = JSON.parse(ls);
+                } catch (e) {}
+
+                if (!Object.keys(loadedStudents).length && !Object.keys(window.__SQLDET_MEMORY__.students).length) {
+                    DEMO_STUDENTS.forEach(s => { loadedStudents[s.matrix] = s; });
+                }
+
+                this.allStudentsMap = { ...loadedStudents, ...(window.__SQLDET_MEMORY__.students || {}) };
+                this.saveLocalStudents();
+            },
+
+            saveLocalStudents() {
+                window.__SQLDET_MEMORY__.students = { ...this.allStudentsMap };
+                try {
+                    localStorage.setItem('sqldet_students_db', JSON.stringify(this.allStudentsMap));
+                } catch (e) {}
+            },
+
+            updateCloudBadge() {
+                const dot = document.getElementById('cloudDot');
+                const txt = document.getElementById('cloudText');
+                if (this.classSettings.googleSheetUrl) {
+                    if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                    if (txt) txt.textContent = 'Google Sheets Aktif';
+                } else {
+                    if (dot) dot.className = 'w-2 h-2 rounded-full bg-cyan-400';
+                    if (txt) txt.textContent = 'Mod Hibrid & Sheets';
+                }
+            },
+
+            async syncStudentRecord(studentObj) {
+                studentObj.rank = getRankByXP(studentObj.xp || 0);
+                studentObj.lastActive = new Date().toLocaleString('ms-MY', { hour12: true });
+                this.allStudentsMap[studentObj.matrix] = { ...studentObj };
+                this.saveLocalStudents();
+                this.updateHeaderUI();
+
+                if (this.classSettings.googleSheetUrl) {
+                    try {
+                        await fetch(this.classSettings.googleSheetUrl, {
+                            method: 'POST',
+                            mode: 'no-cors',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                action: 'upsert_student',
+                                student: {
+                                    matrix: studentObj.matrix,
+                                    name: studentObj.name,
+                                    xp: studentObj.xp || 0,
+                                    rank: studentObj.rank,
+                                    completedCount: (studentObj.completedModules || []).length,
+                                    totalModules: MODULES.length,
+                                    attempts: studentObj.attempts || 0,
+                                    errors: studentObj.errors || 0,
+                                    lastQuery: studentObj.lastQuery || '-',
+                                    lastActive: studentObj.lastActive
+                                }
+                            })
+                        });
+                    } catch (e) {
+                        console.warn('Sinkronisasi Google Sheets tangguhan:', e);
+                    }
+                }
+            },
+
+            async syncClassSettings() {
+                window.__SQLDET_MEMORY__.settings = { ...this.classSettings };
+                try {
+                    localStorage.setItem('sqldet_class_settings', JSON.stringify(this.classSettings));
+                } catch (e) {}
+                this.updateCloudBadge();
+            },
+
+            getAvatarHTML(charId) {
+                const custom = this.customAvatars[charId];
+                const char = CHARACTERS[charId] || CHARACTERS.robot;
+                if (custom) {
+                    return `<img src="${custom}" alt="${char.name}" class="w-full h-full object-cover">`;
+                }
+                const assetPath = CHARACTER_ASSET_PATHS[charId];
+                if (assetPath) {
+                    return `
+                        <img src="${this.escapeHTML(assetPath)}" alt="${char.name}" class="w-full h-full object-cover"
+                             onerror="this.style.display='none'; const fb=this.nextElementSibling; if(fb) fb.style.display='block';">
+                        <div style="display:none;" class="w-full h-full">${char.svg}</div>
+                    `;
+                }
+                return char.svg;
+            },
+
+            renderLandingCharacters() {
+                const mainIds = ['cikgu', 'aiman', 'sofea', 'hakim', 'robot', 'chan'];
+                const row = document.getElementById('landingCharacterRow');
+                if (row) {
+                    row.innerHTML = mainIds.map(id => {
+                        const c = CHARACTERS[id];
+                        return `<div class="cyber-card p-2 rounded-2xl text-center border border-slate-800 hover:border-cyan-400/50 transition">
+                            <div class="w-14 h-14 mx-auto rounded-xl overflow-hidden mb-1.5 border border-cyan-500/30">${this.getAvatarHTML(id)}</div>
+                            <div class="text-[11px] font-extrabold text-white truncate">${c.name}</div>
+                        </div>`;
+                    }).join('');
+                }
+                const loginRob = document.getElementById('loginRobotAvatar');
+                if (loginRob) loginRob.innerHTML = this.getAvatarHTML('robot');
+                const mapGuide = document.getElementById('mapGuideAvatar');
+                if (mapGuide) mapGuide.innerHTML = this.getAvatarHTML('cikgu');
+            },
+
+            async handleStudentLogin(e) {
+                e.preventDefault();
+                const name = document.getElementById('inputStudentName').value.trim();
+                const matrix = document.getElementById('inputStudentMatrix').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+                if (!name || !matrix) return;
+
+                let existing = this.allStudentsMap[matrix];
+                if (!existing) {
+                    existing = {
+                        matrix, name, xp: 0, rank: 'Kadet Data',
+                        completedModules: [], completedMissions: [],
+                        attempts: 0, errors: 0, lastQuery: '-',
+                        lastActive: 'Baru Log Masuk', isDemo: false
+                    };
+                } else {
+                    existing.name = name;
+                    existing.isDemo = false;
+                }
+
+                this.currentStudent = existing;
+                window.__SQLDET_MEMORY__.activeMatrix = matrix;
+                try { localStorage.setItem('sqldet_active_matrix', matrix); } catch (err) {}
+
+                await this.syncStudentRecord(existing);
+                this.navigate('map');
+            },
+
+            logoutStudent() {
+                this.currentStudent = null;
+                window.__SQLDET_MEMORY__.activeMatrix = null;
+                try { localStorage.removeItem('sqldet_active_matrix'); } catch (err) {}
+                this.updateHeaderUI();
+                this.navigate('login');
+            },
+
+            updateHeaderUI() {
+                const info = document.getElementById('studentHeaderInfo');
+                const btnMap = document.getElementById('btnNavMap');
+                const btnPow = document.getElementById('btnNavPowers');
+                const btnOut = document.getElementById('btnLogout');
+
+                if (this.currentStudent) {
+                    info.classList.remove('hidden'); info.classList.add('flex');
+                    btnMap.classList.remove('hidden'); btnPow.classList.remove('hidden'); btnOut.classList.remove('hidden');
+                    document.getElementById('headerStudentName').textContent = this.currentStudent.name;
+                    document.getElementById('headerRank').textContent = getRankByXP(this.currentStudent.xp || 0);
+                    document.getElementById('headerXP').textContent = this.currentStudent.xp || 0;
+                } else {
+                    info.classList.add('hidden'); info.classList.remove('flex');
+                    btnMap.classList.add('hidden'); btnPow.classList.add('hidden'); btnOut.classList.add('hidden');
+                }
+            },
+
+            navigate(view) {
+                if (view === 'AutoHome') view = this.currentStudent ? 'map' : 'login';
+                ['viewLogin', 'viewMap', 'viewMission', 'viewLecturer'].forEach(id => document.getElementById(id).classList.add('hidden'));
+
+                if (view === 'login') document.getElementById('viewLogin').classList.remove('hidden');
+                else if (view === 'map') {
+                    if (!this.currentStudent) { document.getElementById('viewLogin').classList.remove('hidden'); return; }
+                    this.renderMap();
+                    document.getElementById('viewMap').classList.remove('hidden');
+                } else if (view === 'mission') document.getElementById('viewMission').classList.remove('hidden');
+                else if (view === 'lecturer') {
+                    this.renderLecturerDashboard();
+                    document.getElementById('viewLecturer').classList.remove('hidden');
+                }
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            },
+
+            isModuleUnlocked(index) {
+                if (index === 0 || this.classSettings.unlockAll) return true;
+                const mod = MODULES[index];
+                if ((this.classSettings.unlockedModules || []).includes(mod.id)) return true;
+                if (!this.currentStudent) return false;
+                return (this.currentStudent.completedModules || []).includes(MODULES[index - 1].id);
+            },
+
+            renderMap() {
+                const completed = this.currentStudent?.completedModules || [];
+                const pct = Math.round((completed.length / MODULES.length) * 100);
+                document.getElementById('mapProgressText').textContent = `${completed.length} / ${MODULES.length} Modul (${pct}%)`;
+                document.getElementById('mapProgressBar').style.width = `${pct}%`;
+                document.getElementById('accessModeBadge').textContent = this.classSettings.unlockAll ? 'Semua Bab Dibuka (Mod Kuliah)' : 'Mod Berperingkat (Ikut Urutan Misi)';
+
+                const btnCert = document.getElementById('btnClaimCert');
+                if (completed.includes('CH10') || completed.length === MODULES.length) btnCert.classList.remove('hidden');
+                else btnCert.classList.add('hidden');
+
+                document.getElementById('modulesGrid').innerHTML = MODULES.map((m, idx) => {
+                    const unlocked = this.isModuleUnlocked(idx);
+                    const isDone = completed.includes(m.id);
+                    const isSide = m.type === 'sidecase';
+                    const borderCls = isDone ? 'border-emerald-400/50' : unlocked ? (isSide ? 'border-purple-400/50 hover:border-purple-300' : 'border-cyan-400/50 hover:border-cyber-neon') : 'border-slate-800 opacity-60';
+
+                    return `<div class="cyber-card rounded-3xl p-5 border ${borderCls} flex flex-col justify-between transition ${unlocked ? 'cursor-pointer hover:-translate-y-0.5' : 'cursor-not-allowed'}"
+                                 onclick="${unlocked ? `app.openModule(${idx})` : ''}">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2.5">
+                                <span class="${isSide ? 'bg-purple-400 text-slate-950' : 'bg-cyber-yellow text-slate-950'} text-[10px] font-black px-2.5 py-0.5 rounded-md uppercase">${m.code}</span>
+                                ${isDone ? '<span class="text-xs font-extrabold text-emerald-400"><i class="fa-solid fa-circle-check"></i> SELESAI</span>'
+                                        : unlocked ? '<span class="text-xs font-bold text-cyber-neon"><i class="fa-solid fa-unlock"></i> AKTIF</span>'
+                                                 : '<span class="text-xs font-semibold text-slate-500"><i class="fa-solid fa-lock"></i> TERKUNCI</span>'}
+                            </div>
+                            <h3 class="text-base font-extrabold text-white">${m.title}</h3>
+                            <p class="text-xs text-slate-400 italic mt-1">${m.quote}</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                            <span class="text-slate-400"><i class="fa-solid fa-list-check mr-1 text-cyan-400"></i> ${m.missions.length} Misi</span>
+                            <span class="font-bold ${unlocked ? 'text-cyan-300' : 'text-slate-500'}">${isDone ? 'Ulang Kaji →' : unlocked ? 'Mulakan Siasatan →' : 'Terkunci'}</span>
+                        </div>
+                    </div>`;
+                }).join('');
+            },
+
+            openModule(modIdx, missionIdx = 0) {
+                this.activeModuleIndex = modIdx;
+                this.activeMissionIndex = missionIdx;
+                this.activeDialogueIndex = 0;
+                this.resetMissionDatabase(false);
+                this.renderWorkspace();
+                this.navigate('mission');
+                this.switchMobileTab('brief');
+            },
+
+            selectMissionTab(mIdx) {
+                this.activeMissionIndex = mIdx;
+                this.activeDialogueIndex = 0;
+                const mis = MODULES[this.activeModuleIndex].missions[mIdx];
+                if (mis.resetSQL) {
+                    this.runRawInitSQL(mis.resetSQL);
+                    this.renderLiveSchema();
+                }
+                this.renderWorkspace();
+            },
+
+            renderWorkspace() {
+                const mod = MODULES[this.activeModuleIndex];
+                const mis = mod.missions[this.activeMissionIndex];
+                const doneMissions = this.currentStudent?.completedMissions || [];
+
+                document.getElementById('wsModuleCode').textContent = mod.code;
+                document.getElementById('wsModuleTitle').textContent = mod.title;
+                document.getElementById('dbNameLabel').textContent = mod.dbName || 'KOLEJ';
+
+                document.getElementById('wsMissionTabs').innerHTML = mod.missions.map((m, idx) => {
+                    const isActive = idx === this.activeMissionIndex;
+                    const isDone = doneMissions.includes(m.id);
+                    return `<button onclick="app.selectMissionTab(${idx})"
+                        class="px-3 py-1 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 ${
+                            isActive ? (m.isBoss ? 'bg-rose-500 text-white' : 'bg-cyber-neon text-slate-950') : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                        }">
+                        ${isDone ? '<i class="fa-solid fa-check text-emerald-300"></i>' : (m.isBoss ? '<i class="fa-solid fa-skull"></i>' : '')}
+                        <span>${m.isBoss ? 'Final Boss' : `Misi ${idx + 1}`}</span>
+                    </button>`;
+                }).join('');
+
+                this.renderDialogue();
+
+                const caseBox = document.getElementById('missionCaseBox');
+                caseBox.className = `rounded-2xl p-4 space-y-2 border ${mis.isBoss ? 'bg-gradient-to-br from-rose-500/15 via-slate-900 to-slate-900 boss-border' : 'bg-gradient-to-br from-amber-500/10 via-slate-900 to-slate-900 border-amber-400/40'}`;
+                document.getElementById('missionTypeTag').textContent = mis.tag;
+                document.getElementById('missionXPReward').textContent = `+${mis.xp} XP`;
+                document.getElementById('missionTaskTitle').textContent = mis.title;
+                document.getElementById('missionTaskDesc').innerHTML = mis.desc;
+                document.getElementById('robotHintBox').classList.add('hidden');
+                document.getElementById('robotHintBox').innerHTML = `<i class="fa-solid fa-lightbulb text-cyber-yellow mr-1.5"></i> <strong>Petunjuk Robot SQL:</strong> ${mis.hint || 'Baca kehendak soalan dengan teliti!'}`;
+
+                const specialBox = document.getElementById('specialActivityBox');
+                const terminalBox = document.getElementById('sqlTerminalBox');
+                const feedbackArea = document.getElementById('queryFeedbackArea');
+                document.getElementById('robotDecoderCard').classList.add('hidden');
+
+                if (mis.activityType === 'vbe') {
+                    specialBox.classList.remove('hidden'); terminalBox.classList.add('hidden'); feedbackArea.classList.add('hidden');
+                    this.renderVBEActivity(mis);
+                } else if (mis.activityType === 'matching') {
+                    specialBox.classList.remove('hidden'); terminalBox.classList.add('hidden'); feedbackArea.classList.add('hidden');
+                    this.renderMatchingGame(mis);
+                } else {
+                    specialBox.classList.add('hidden'); terminalBox.classList.remove('hidden'); feedbackArea.classList.remove('hidden');
+                    const ruleBadge = document.getElementById('ruleNoReadyQueryBadge');
+                    const scaffoldBar = document.getElementById('scaffoldToolbar');
+                    if (mod.noScaffold) {
+                        ruleBadge.classList.remove('hidden'); scaffoldBar.classList.add('hidden');
+                    } else {
+                        ruleBadge.classList.add('hidden'); scaffoldBar.classList.remove('hidden');
+                        document.getElementById('scaffoldChips').innerHTML = (mis.chips || []).map((c, cIdx) =>
+                            `<button type="button" onclick="app.insertChip(${cIdx})" class="px-2.5 py-1 rounded-lg bg-cyber-800 hover:bg-cyan-500/20 border border-cyan-500/30 text-cyan-200 font-mono text-xs transition">${this.escapeHTML(c)}</button>`
+                        ).join('');
+                    }
+                    document.getElementById('sqlEditorInput').value = '';
+                }
+                this.renderLiveSchema();
+            },
+
+            renderDialogue() {
+                const dlgs = MODULES[this.activeModuleIndex].missions[this.activeMissionIndex].dialogues || [];
+                if (!dlgs.length) return;
+                const d = dlgs[this.activeDialogueIndex] || dlgs[0];
+                const char = CHARACTERS[d.speaker] || CHARACTERS.cikgu;
+
+                document.getElementById('dialogueCounter').textContent = `${this.activeDialogueIndex + 1} / ${dlgs.length}`;
+                document.getElementById('vnSpeakerAvatar').innerHTML = this.getAvatarHTML(char.id);
+                document.getElementById('vnSpeakerBadge').textContent = char.name;
+                document.getElementById('vnSpeakerRole').textContent = char.role;
+                document.getElementById('vnDialogueText').textContent = d.text;
+                document.getElementById('btnPrevDlg').disabled = this.activeDialogueIndex === 0;
+                document.getElementById('btnNextDlg').innerHTML = this.activeDialogueIndex === dlgs.length - 1
+                    ? 'Ulang Dialog <i class="fa-solid fa-rotate-right ml-1"></i>'
+                    : 'Seterusnya <i class="fa-solid fa-chevron-right ml-1"></i>';
+                document.getElementById('dialogueDots').innerHTML = dlgs.map((_, i) =>
+                    `<span class="w-2 h-2 rounded-full ${i === this.activeDialogueIndex ? 'bg-cyber-neon' : 'bg-slate-700'}"></span>`
+                ).join('');
+            },
+
+            prevDialogue() {
+                if (this.activeDialogueIndex > 0) { this.activeDialogueIndex--; this.renderDialogue(); }
+            },
+
+            nextDialogue() {
+                const dlgs = MODULES[this.activeModuleIndex].missions[this.activeMissionIndex].dialogues || [];
+                this.activeDialogueIndex = (this.activeDialogueIndex + 1) % dlgs.length;
+                this.renderDialogue();
+            },
+
+            toggleHint() {
+                document.getElementById('robotHintBox').classList.toggle('hidden');
+            },
+
+            switchMobileTab(tab) {
+                if (window.innerWidth >= 1024) return;
+                const pBrief = document.getElementById('panelBriefing');
+                const pSchema = document.getElementById('panelSchema');
+                const pTerm = document.getElementById('panelTerminal');
+                const bBrief = document.getElementById('mobTabBrief');
+                const bSchema = document.getElementById('mobTabSchema');
+                const bTerm = document.getElementById('mobTabTerminal');
+
+                [bBrief, bSchema, bTerm].forEach(b => b.className = 'py-2 rounded-xl text-xs font-bold text-slate-300 hover:bg-slate-800 transition');
+                [pBrief, pSchema, pTerm].forEach(p => p.classList.add('hidden'));
+
+                if (tab === 'brief') { pBrief.classList.remove('hidden'); bBrief.className = 'py-2 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 transition'; }
+                else if (tab === 'schema') { pSchema.classList.remove('hidden'); bSchema.className = 'py-2 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 transition'; }
+                else { pTerm.classList.remove('hidden'); bTerm.className = 'py-2 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 transition'; }
+            },
+
+            renderVBEActivity(mis) {
+                const box = document.getElementById('specialActivityBox');
+                const sc = mis.vbeScenario;
+                box.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="comic-badge text-[10px] px-2.5 py-0.5 rounded">VALUE-BASED EDUCATION (VBE)</span>
+                        <span class="text-xs text-pink-300 font-bold">Nilai Murni Detektif Kolej Komuniti</span>
+                    </div>
+                    <h3 class="text-lg font-extrabold text-white">${mis.title}</h3>
+                    <p class="text-sm text-slate-200 bg-slate-900/90 p-4 rounded-2xl border border-slate-700 leading-relaxed">${sc.question}</p>
+                    <div class="space-y-2.5">
+                        ${sc.options.map((opt, idx) => `
+                            <button onclick="app.chooseVBEOption(${idx})" class="w-full text-left p-4 rounded-2xl bg-cyber-800/80 hover:bg-cyan-500/20 border border-slate-700 hover:border-cyan-400 text-xs sm:text-sm text-slate-100 font-semibold transition flex items-start gap-3">
+                                <span class="w-6 h-6 rounded-lg bg-cyan-500/20 text-cyber-neon font-black flex items-center justify-center shrink-0">${String.fromCharCode(65 + idx)}</span>
+                                <span>${opt.text}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="vbeFeedbackMsg" class="hidden p-4 rounded-2xl text-xs sm:text-sm font-semibold"></div>
+                `;
+            },
+
+            async chooseVBEOption(optIdx) {
+                const mis = MODULES[this.activeModuleIndex].missions[this.activeMissionIndex];
+                const opt = mis.vbeScenario.options[optIdx];
+                const fb = document.getElementById('vbeFeedbackMsg');
+                fb.classList.remove('hidden');
+                if (opt.correct) {
+                    fb.className = 'p-4 rounded-2xl text-xs sm:text-sm font-semibold bg-emerald-500/20 border border-emerald-400 text-emerald-200 space-y-3';
+                    fb.innerHTML = `<div><i class="fa-solid fa-heart-circle-check mr-1.5"></i> ${opt.feedback}</div><button onclick="app.advanceNextStep()" class="px-4 py-2 rounded-xl bg-emerald-400 text-slate-950 font-black text-xs">Teruskan Misi Seterusnya →</button>`;
+                    await this.markMissionCompleted(mis);
+                } else {
+                    fb.className = 'p-4 rounded-2xl text-xs sm:text-sm font-semibold bg-rose-500/20 border border-rose-400 text-rose-200';
+                    fb.innerHTML = `<i class="fa-solid fa-circle-exclamation mr-1.5"></i> ${opt.feedback}`;
+                }
+            },
+
+            renderMatchingGame(mis) {
+                this.selectedMatchLeft = null;
+                this.matchedPairs = {};
+                this.drawMatchingGameUI(mis);
+            },
+
+            drawMatchingGameUI(mis) {
+                const box = document.getElementById('specialActivityBox');
+                const funcs = ['SUM()', 'MAX()', 'COUNT()', 'MIN()', 'AVG()'];
+                const solvedCount = Object.keys(this.matchedPairs).length;
+                box.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="comic-badge text-[10px] px-2.5 py-0.5 rounded">CHAPTER 5: MATCHING GAME</span>
+                        <span class="text-xs font-mono text-cyber-neon font-bold">${solvedCount} / ${mis.pairs.length} Dipadankan</span>
+                    </div>
+                    <h3 class="text-base sm:text-lg font-extrabold text-white">Klik Soalan di Kiri, Kemudian Klik Fungsi SQL di Kanan!</h3>
+                    <div class="grid sm:grid-cols-2 gap-4 pt-1">
+                        <div class="space-y-2">
+                            ${mis.pairs.map((p, idx) => {
+                                const done = this.matchedPairs[idx];
+                                const active = this.selectedMatchLeft === idx;
+                                return `<button onclick="app.selectMatchQuestion(${idx})" ${done ? 'disabled' : ''}
+                                    class="w-full text-left p-3 rounded-xl text-xs font-bold border transition ${
+                                        done ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
+                                             : active ? 'bg-cyan-500/25 border-cyber-neon text-white'
+                                                      : 'bg-slate-900 border-slate-700 text-slate-200 hover:border-cyan-400/50'
+                                    }">${p.q} ${done ? `<span class="float-right font-mono text-emerald-300">✓ ${done}</span>` : ''}</button>`;
+                            }).join('')}
+                        </div>
+                        <div class="space-y-2">
+                            ${funcs.map(fn => {
+                                const used = Object.values(this.matchedPairs).includes(fn);
+                                return `<button onclick="app.selectMatchAnswer('${fn}')" ${used ? 'disabled' : ''}
+                                    class="w-full p-3 rounded-xl font-mono text-xs font-extrabold border transition ${
+                                        used ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400 opacity-60'
+                                             : 'bg-cyber-800 border-amber-400/40 text-amber-300 hover:bg-amber-400/20'
+                                    }">${fn}</button>`;
+                            }).join('')}
+                        </div>
+                    </div>
+                    <div id="matchGameFeedback" class="text-xs font-bold text-cyan-300 pt-1"></div>
+                `;
+            },
+
+            selectMatchQuestion(idx) {
+                this.selectedMatchLeft = idx;
+                this.drawMatchingGameUI(MODULES[this.activeModuleIndex].missions[this.activeMissionIndex]);
+            },
+
+            async selectMatchAnswer(fn) {
+                const mis = MODULES[this.activeModuleIndex].missions[this.activeMissionIndex];
+                if (this.selectedMatchLeft === null) return;
+                const pair = mis.pairs[this.selectedMatchLeft];
+                if (pair.ans === fn) {
+                    this.matchedPairs[this.selectedMatchLeft] = fn;
+                    this.selectedMatchLeft = null;
+                    this.drawMatchingGameUI(mis);
+                    if (Object.keys(this.matchedPairs).length === mis.pairs.length) {
+                        await this.markMissionCompleted(mis);
+                        document.getElementById('matchGameFeedback').innerHTML = `<div class="p-4 rounded-2xl bg-emerald-500/20 border border-emerald-400 text-emerald-200 flex items-center justify-between"><span>SEMUA PADANAN TEPAT!</span><button onclick="app.advanceNextStep()" class="px-4 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-black text-xs">Teruskan →</button></div>`;
+                    }
+                } else {
+                    document.getElementById('matchGameFeedback').innerHTML = `<span class="text-rose-400">Kurang tepat! Cuba padanan lain.</span>`;
+                }
+            },
+
+            resetMissionDatabase(showNotice = false) {
+                if (!this.SQL) return;
+                if (this.db) { try { this.db.close(); } catch (e) {} }
+                this.db = new this.SQL.Database();
+                const mod = MODULES[this.activeModuleIndex];
+                const mis = mod.missions[this.activeMissionIndex];
+                this.strictIntCols = JSON.parse(JSON.stringify(mod.strictIntColumns || {}));
+                const sqlToRun = mis.resetSQL !== undefined ? mis.resetSQL : mod.initSQL;
+                if (sqlToRun) this.runRawInitSQL(sqlToRun);
+                this.renderLiveSchema();
+                if (showNotice) this.showRobotFeedback('info', 'JADUAL MISI DIPULIHKAN', 'Jadual pangkalan data dalam memori telah ditetapkan semula.');
+            },
+
+            runRawInitSQL(sql) {
+                if (!this.db || !sql) return;
+                try { this.db.run(sql); } catch (e) { console.error(e); }
+            },
+
+            getTableColumns(tableName) {
+                if (!this.db) return [];
+                try {
+                    const res = this.db.exec(`PRAGMA table_info(${tableName});`);
+                    if (!res.length) return [];
+                    return res[0].values.map(v => ({
+                        name: v[1],
+                        type: (this.strictIntCols[tableName.toLowerCase()] || []).includes(String(v[1]).toLowerCase()) ? 'INT' : (v[2] || 'TEXT'),
+                        pk: v[5] === 1
+                    }));
+                } catch (e) { return []; }
+            },
+
+            queryRows(sql) {
+                if (!this.db) return [];
+                try {
+                    const res = this.db.exec(sql);
+                    return res.length ? this.resultToObjects(res[0]) : [];
+                } catch (e) { return []; }
+            },
+
+            resultToObjects(resObj) {
+                return resObj.values.map(row => {
+                    const obj = {};
+                    resObj.columns.forEach((col, i) => { obj[col] = row[i]; });
+                    return obj;
+                });
+            },
+
+            renderLiveSchema() {
+                const container = document.getElementById('liveSchemaContainer');
+                if (!this.db || !container) return;
+                try {
+                    const tablesRes = this.db.exec("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%';");
+                    if (!tablesRes.length || !tablesRes[0].values.length) {
+                        container.innerHTML = `<div class="p-4 rounded-2xl bg-slate-900/80 border border-dashed border-slate-700 text-xs text-slate-400 text-center">Tiada jadual wujud lagi. Gunakan <code>CREATE TABLE</code>.</div>`;
+                        return;
+                    }
+                    container.innerHTML = tablesRes[0].values.map(v => v[0]).map(tName => {
+                        const cols = this.getTableColumns(tName);
+                        const dataRes = this.db.exec(`SELECT * FROM ${tName} LIMIT 10;`);
+                        const rows = dataRes.length ? dataRes[0].values : [];
+                        return `<div class="rounded-2xl bg-slate-900/95 border border-slate-800 overflow-hidden">
+                            <div class="px-3 py-2 bg-cyber-800/80 border-b border-slate-800 flex items-center justify-between">
+                                <span class="font-mono text-xs font-extrabold text-cyan-300"><i class="fa-solid fa-table mr-1.5"></i>${tName}</span>
+                                <span class="text-[10px] text-slate-400">${rows.length} rekod</span>
+                            </div>
+                            <div class="px-3 py-1.5 flex flex-wrap gap-1.5 border-b border-slate-800/70 bg-slate-950/50">
+                                ${cols.map(c => `<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-200">${c.pk ? '<i class="fa-solid fa-key text-cyber-yellow mr-1"></i>' : ''}${c.name} <span class="text-cyan-400">${c.type}</span></span>`).join('')}
+                            </div>
+                            ${rows.length ? `<div class="overflow-x-auto"><table class="w-full text-left text-[11px] font-mono"><thead class="bg-slate-900 text-slate-400"><tr>${cols.map(c => `<th class="px-2.5 py-1.5">${c.name}</th>`).join('')}</tr></thead><tbody class="divide-y divide-slate-800/60 text-slate-200">${rows.map(r => `<tr>${r.map(val => `<td class="px-2.5 py-1">${val === null ? '<span class="text-rose-400 italic">NULL</span>' : this.escapeHTML(String(val))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+                                         : `<div class="p-2.5 text-[11px] text-slate-500 italic text-center">(Jadual kosong)</div>`}
+                        </div>`;
+                    }).join('');
+                } catch (e) { container.innerHTML = ''; }
+            },
+
+            insertChip(cIdx) {
+                const chip = (MODULES[this.activeModuleIndex].missions[this.activeMissionIndex].chips || [])[cIdx];
+                if (chip) this.insertSnippet(chip + ' ');
+            },
+
+            insertSnippet(text) {
+                const el = document.getElementById('sqlEditorInput');
+                const start = el.selectionStart, end = el.selectionEnd, val = el.value;
+                el.value = val.substring(0, start) + text + val.substring(end);
+                el.focus();
+                const pos = (text === "''" || text === "()") ? start + 1 : start + text.length;
+                el.setSelectionRange(pos, pos);
+            },
+
+            clearEditor() {
+                document.getElementById('sqlEditorInput').value = '';
+                document.getElementById('sqlEditorInput').focus();
+            },
+
+            bindKeyboardShortcuts() {
+                document.addEventListener('keydown', (e) => {
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !document.getElementById('viewMission').classList.contains('hidden')) {
+                        e.preventDefault();
+                        this.executeStudentSQL();
+                    }
+                });
+            },
+
+            // Lapisan keserasian MySQL + sokongan RIGHT JOIN dalam SQLite
+            adaptSQLForEngine(sql) {
+                let adapted = sql;
+                // Sokongan RIGHT JOIN dengan menukar urutan jadual kiri/kanan kepada LEFT JOIN
+                const rightJoinRegex = /\bFROM\s+([a-zA-Z0-9_]+)(?:\s+(?:AS\s+)?([a-zA-Z0-9_]+))?\s+RIGHT\s+(?:OUTER\s+)?JOIN\s+([a-zA-Z0-9_]+)(?:\s+(?:AS\s+)?([a-zA-Z0-9_]+))?\s+ON\s+([^\s;]+)\s*=\s*([^\s;]+)/gi;
+                adapted = adapted.replace(rightJoinRegex, (_, tLeft, aLeft, tRight, aRight, c1, c2) => {
+                    const leftRef = aLeft || tLeft;
+                    const rightRef = aRight || tRight;
+                    return `FROM ${tRight}${aRight ? ' ' + aRight : ''} LEFT JOIN ${tLeft}${aLeft ? ' ' + aLeft : ''} ON ${c1} = ${c2}`;
+                });
+                return adapted;
+            },
+
+            async executeStudentSQL() {
+                const rawInput = document.getElementById('sqlEditorInput').value.trim();
+                if (!rawInput || !this.db) return;
+                const mis = MODULES[this.activeModuleIndex].missions[this.activeMissionIndex];
+                this.lastSQL = rawInput;
+                this.lastResult = null;
+                if (this.currentStudent) {
+                    this.currentStudent.attempts = (this.currentStudent.attempts || 0) + 1;
+                    this.currentStudent.lastQuery = rawInput;
+                }
+
+                try {
+                    // Kesan COUNT(kol1, kol2) seperti dalam komik Chapter 5
+                    if (/COUNT\s*\(\s*[a-zA-Z0-9_.]+\s*,\s*[a-zA-Z0-9_.]+\s*\)/i.test(rawInput)) {
+                        throw new Error('Incorrect number of arguments to function COUNT()');
+                    }
+
+                    // Keserasian CREATE DATABASE Kolej;
+                    const createDbMatch = rawInput.match(/^\s*CREATE\s+DATABASE\s+([a-zA-Z0-9_]+)\s*;?\s*$/i);
+                    if (createDbMatch) {
+                        document.getElementById('queryResultContainer').innerHTML = `<div class="text-emerald-300 font-mono">Database '${this.escapeHTML(createDbMatch[1])}' created successfully!</div>`;
+                        this.showRobotFeedback('info', 'DATABASE DICIPTA!', `Database <b>${this.escapeHTML(createDbMatch[1])}</b> berjaya dicipta!`);
+                        return;
+                    }
+
+                    // Keserasian ALTER TABLE Pelajar MODIFY COLUMN Nama VARCHAR(100);
+                    const modifyMatch = rawInput.match(/^\s*ALTER\s+TABLE\s+([a-zA-Z0-9_]+)\s+MODIFY\s+(?:COLUMN\s+)?([a-zA-Z0-9_]+)\s+([a-zA-Z0-9_()]+)\s*;?\s*$/i);
+                    if (modifyMatch) {
+                        const [, tbl, col, newType] = modifyMatch;
+                        if (this.strictIntCols[tbl.toLowerCase()] && /VARCHAR|TEXT|CHAR/i.test(newType)) {
+                            this.strictIntCols[tbl.toLowerCase()] = this.strictIntCols[tbl.toLowerCase()].filter(c => c !== col.toLowerCase());
+                        }
+                        this.renderLiveSchema();
+                        document.getElementById('queryResultContainer').innerHTML = `<div class="text-emerald-300 font-mono">STRUCTURE UPDATED! Column '${this.escapeHTML(col)}' -> ${this.escapeHTML(newType)}.</div>`;
+                        await this.evaluateMissionValidation(mis, rawInput);
+                        return;
+                    }
+
+                    // Semakan ketat INT vs VARCHAR untuk Side Case 01
+                    const insertMatch = rawInput.match(/INSERT\s+INTO\s+([a-zA-Z0-9_]+)\s*(?:\(([^)]+)\))?\s*VALUES\s*\(([^)]+)\)/i);
+                    if (insertMatch && this.strictIntCols[insertMatch[1].toLowerCase()]?.includes('nama')) {
+                        const vals = insertMatch[3].split(',').map(s => s.trim());
+                        if (/^['"][^0-9]+['"]$/.test(vals[1] || '')) {
+                            throw new Error(`Error 1366: Incorrect integer value: ${vals[1]} for column 'Nama' at row 1`);
+                        }
+                    }
+
+                    const isDangerousUpdate = /^\s*UPDATE\s+[a-zA-Z0-9_]+\s+SET\s+(?![\s\S]*\bWHERE\b)/i.test(rawInput);
+                    const isDangerousDelete = /^\s*DELETE\s+FROM\s+[a-zA-Z0-9_]+\s*;?\s*$/i.test(rawInput);
+
+                    const engineSQL = this.adaptSQLForEngine(rawInput);
+                    const execResults = this.db.exec(engineSQL);
+                    this.renderLiveSchema();
+
+                    if (execResults.length > 0) {
+                        this.lastResult = execResults[execResults.length - 1];
+                        this.renderQueryResultTable(this.lastResult);
+                    } else {
+                        const changes = this.db.getRowsModified();
+                        document.getElementById('resultRowCount').textContent = `${changes} baris terjejas`;
+                        document.getElementById('queryResultContainer').innerHTML = `<div class="text-emerald-300 font-mono">QUERY OK! ${changes} row(s) affected.</div>`;
+                    }
+
+                    if (isDangerousUpdate || isDangerousDelete) {
+                        if (this.currentStudent) { this.currentStudent.errors = (this.currentStudent.errors || 0) + 1; await this.syncStudentRecord(this.currentStudent); }
+                        this.showRobotFeedback('error', 'DATABASE ALERT! TIADA KLAUSA WHERE!', 'Arahan tanpa <code>WHERE</code> boleh mengubah atau memadam semua rekod! Klik <b>Reset Jadual Misi</b>.');
+                        return;
+                    }
+
+                    await this.evaluateMissionValidation(mis, rawInput);
+                } catch (err) {
+                    if (this.currentStudent) { this.currentStudent.errors = (this.currentStudent.errors || 0) + 1; await this.syncStudentRecord(this.currentStudent); }
+                    const decoded = this.decodeSQLError(err.message, rawInput);
+                    document.getElementById('resultRowCount').textContent = 'SQL Error';
+                    document.getElementById('queryResultContainer').innerHTML = `<div class="text-rose-400 font-mono">${this.escapeHTML(err.message)}</div>`;
+                    this.showRobotFeedback('error', decoded.title, decoded.explanation);
+                }
+            },
+
+            async evaluateMissionValidation(mis, rawInput) {
+                if (!mis.validate) return;
+                const verdict = mis.validate({
+                    db: this.db, lastSQL: rawInput, lastResult: this.lastResult, strictIntCols: this.strictIntCols,
+                    getTableColumns: t => this.getTableColumns(t), queryRows: q => this.queryRows(q), resultToObjects: r => this.resultToObjects(r)
+                });
+                if (verdict.ok && verdict.partial) this.showRobotFeedback('info', 'LANGKAH 1 BERJAYA!', verdict.msg);
+                else if (verdict.ok) {
+                    await this.markMissionCompleted(mis);
+                    this.showRobotFeedback('success', mis.isBoss ? 'FINAL BOSS DEFEATED!' : 'CASE SOLVED!', verdict.msg, true, verdict.isSeasonFinale);
+                } else {
+                    if (this.currentStudent) await this.syncStudentRecord(this.currentStudent);
+                    this.showRobotFeedback('warning', 'BELUM MENEPATI KEHENDAK MISI', verdict.msg);
+                }
+            },
+
+            decodeSQLError(errMsg, sql) {
+                const msg = String(errMsg);
+                if (msg.includes('Incorrect number of arguments to function COUNT()')) {
+                    return { title: 'RALAT ARGUMEN COUNT()', explanation: 'Fungsi <code>COUNT()</code> hanya menerima satu argumen (contoh: <code>COUNT(*)</code>). Ia tidak boleh ditulis seperti <code>COUNT(Nama, Program)</code>.' };
+                }
+                if (msg.includes('Incorrect integer value')) {
+                    return { title: 'DATA TYPE MISMATCH!', explanation: 'Lajur berjenis <code>INT</code> tidak menerima nilai teks. Baiki struktur dengan <code>ALTER TABLE Pelajar MODIFY COLUMN Nama VARCHAR(100);</code>.' };
+                }
+                if (msg.includes('UNIQUE constraint failed')) {
+                    return { title: 'PRIMARY KEY DUPLICATE!', explanation: 'Nilai <code>PRIMARY KEY</code> tersebut sudah wujud dalam jadual. Gunakan ID unik yang belum digunakan.' };
+                }
+                if (/has \d+ columns but \d+ values were supplied/i.test(msg)) {
+                    return { title: 'ERROR 1136: BILANGAN NILAI TIDAK SEPADAN!', explanation: 'Bilangan nilai dalam <code>VALUES (...)</code> mesti sepadan dengan bilangan lajur yang diperlukan.' };
+                }
+                if (/misuse of aggregate/i.test(msg)) {
+                    return { title: 'FUNGSI AGREGAT DALAM WHERE!', explanation: 'Fungsi agregat (<code>AVG</code>, <code>COUNT</code>, <code>SUM</code>, <code>MIN</code>, <code>MAX</code>) tidak boleh diletakkan terus dalam <code>WHERE</code>. Gunakan <code>HAVING</code> selepas <code>GROUP BY</code> atau gunakan <code>Subquery</code>.' };
+                }
+                if (/no such column/i.test(msg)) {
+                    return { title: 'SEMAK NAMA LAJUR & TANDA PETIK!', explanation: 'Pastikan nilai teks ditulis dalam tanda petik tunggal (contoh: <code>\'STM\'</code>) dan nama lajur dieja dengan tepat.' };
+                }
+                return { title: 'DATABASE ALERT: SYNTAX ERROR!', explanation: `<code>${this.escapeHTML(msg)}</code>. Semak semula susunan kata kunci dan tanda bacaan SQL anda.` };
+            },
+
+            renderQueryResultTable(res) {
+                const container = document.getElementById('queryResultContainer');
+                document.getElementById('resultRowCount').textContent = `${res.values.length} baris ditemui`;
+                if (!res.values.length) { container.innerHTML = `<div class="text-amber-300 italic">0 baris ditemui.</div>`; return; }
+                container.innerHTML = `<table class="w-full text-left text-xs font-mono"><thead class="bg-cyber-800/90 text-cyan-300 uppercase border-b border-slate-700"><tr>${res.columns.map(c => `<th class="px-3 py-2">${this.escapeHTML(c)}</th>`).join('')}</tr></thead><tbody class="divide-y divide-slate-800 text-slate-100">${res.values.map(row => `<tr>${row.map(v => `<td class="px-3 py-2">${v === null ? '<span class="text-rose-400 italic">NULL</span>' : (typeof v === 'number' && !Number.isInteger(v) ? v.toFixed(2) : this.escapeHTML(String(v)))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+            },
+
+            showRobotFeedback(type, title, message, showNextBtn = false, isFinale = false) {
+                const card = document.getElementById('robotDecoderCard');
+                card.classList.remove('hidden');
+                const styles = {
+                    success: 'bg-emerald-950/80 border-emerald-400 text-emerald-100',
+                    error: 'bg-rose-950/80 border-rose-500 text-rose-100',
+                    warning: 'bg-amber-950/80 border-amber-400 text-amber-100',
+                    info: 'bg-cyan-950/80 border-cyan-400 text-cyan-100'
+                };
+                const badgeBg = { success: 'bg-emerald-400 text-slate-950', error: 'bg-rose-500 text-white', warning: 'bg-amber-400 text-slate-950', info: 'bg-cyber-neon text-slate-950' };
+                card.className = `rounded-3xl p-4 sm:p-5 border-2 ${styles[type] || styles.info}`;
+                card.innerHTML = `<div class="flex gap-3.5 items-start"><div class="w-14 h-14 rounded-2xl overflow-hidden border-2 border-white/20 bg-slate-900 shrink-0">${this.getAvatarHTML('robot')}</div><div class="flex-1 space-y-2"><span class="text-[10px] font-black px-2.5 py-0.5 rounded uppercase stamp-pop ${badgeBg[type]}">${title}</span><div class="text-xs sm:text-sm leading-relaxed">${message}</div>${showNextBtn ? `<div class="pt-2">${isFinale ? `<button onclick="app.openCertificateModal()" class="px-5 py-2 rounded-xl bg-cyber-yellow text-slate-950 font-black text-xs animate-glow">BUKA SIJIL TAMAT MUSIM 1!</button>` : `<button onclick="app.advanceNextStep()" class="px-5 py-2 rounded-xl bg-emerald-400 text-slate-950 font-black text-xs">Teruskan Misi Seterusnya →</button>`}</div>` : ''}</div></div>`;
+            },
+
+            async markMissionCompleted(mis) {
+                if (!this.currentStudent) return;
+                const mod = MODULES[this.activeModuleIndex];
+                this.currentStudent.completedMissions = this.currentStudent.completedMissions || [];
+                this.currentStudent.completedModules = this.currentStudent.completedModules || [];
+                if (!this.currentStudent.completedMissions.includes(mis.id)) {
+                    this.currentStudent.completedMissions.push(mis.id);
+                    this.currentStudent.xp = (this.currentStudent.xp || 0) + (mis.xp || 100);
+                }
+                if (mod.missions.every(m => this.currentStudent.completedMissions.includes(m.id)) && !this.currentStudent.completedModules.includes(mod.id)) {
+                    this.currentStudent.completedModules.push(mod.id);
+                }
+                await this.syncStudentRecord(this.currentStudent);
+            },
+
+            advanceNextStep() {
+                const mod = MODULES[this.activeModuleIndex];
+                if (this.activeMissionIndex < mod.missions.length - 1) this.selectMissionTab(this.activeMissionIndex + 1);
+                else if (this.activeModuleIndex < MODULES.length - 1) this.openModule(this.activeModuleIndex + 1, 0);
+                else this.navigate('map');
+            },
+
+            openModal(id) { document.getElementById(id).classList.remove('hidden'); },
+            closeModal(id) { document.getElementById(id).classList.add('hidden'); },
+
+            openPowerModal() {
+                const completed = this.currentStudent?.completedModules || [];
+                document.getElementById('powerCardsGrid').innerHTML = MODULES.map(m => {
+                    const unlocked = completed.includes(m.id);
+                    return `<div class="p-4 rounded-2xl border ${unlocked ? 'bg-slate-900/90 border-amber-400/50' : 'bg-slate-950/60 border-slate-800 opacity-50'} space-y-2"><div class="flex items-center justify-between"><span class="text-[10px] font-black px-2 py-0.5 rounded ${unlocked ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'}">${m.code}</span><i class="fa-solid ${unlocked ? 'fa-bolt text-cyber-yellow' : 'fa-lock text-slate-600'}"></i></div><div class="text-sm font-extrabold text-white">${m.powerName}</div><div class="text-[11px] font-mono p-2 rounded-lg bg-slate-950 text-cyan-300 border border-slate-800">${unlocked ? this.escapeHTML(m.powerSyntax) : 'Terkunci'}</div></div>`;
+                }).join('');
+                this.openModal('modalPowerCards');
+            },
+
+            openDetectiveCodeModal() { this.openModal('modalDetectiveCode'); },
+
+            openComicReaderModal() {
+                const mod = MODULES[this.activeModuleIndex];
+                document.getElementById('comicModalTag').textContent = `${mod.code} • NOTA RINGKAS LAMPIRAN BUKU`;
+                document.getElementById('comicModalTitle').textContent = mod.title;
+                const pdfUrl = (this.classSettings.comicUrls || {})[mod.id];
+                const notes = mod.bookNotes || [];
+                document.getElementById('comicModalBody').innerHTML = `
+                    <div class="p-3.5 rounded-2xl bg-cyber-800/60 border border-pink-400/30 italic text-pink-200 font-semibold">${mod.quote}</div>
+                    <div class="grid sm:grid-cols-2 gap-2.5">${notes.map(n => `<div class="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 space-y-1"><div class="text-[11px] font-extrabold uppercase text-cyber-yellow">${this.escapeHTML(n.label)}</div><p class="text-xs text-slate-200 leading-relaxed">${this.escapeHTML(n.note)}</p></div>`).join('')}</div>
+                    <div class="p-3 rounded-2xl bg-slate-950 border border-cyan-500/30"><div class="text-[10px] font-bold uppercase text-cyan-300 mb-1">Formula / Sintaks Ringkas:</div><code class="text-xs font-mono text-emerald-300">${this.escapeHTML(mod.powerSyntax)}</code></div>
+                    ${pdfUrl ? `<a href="${this.escapeHTML(pdfUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-pink-500 text-slate-950 font-black text-xs"><i class="fa-solid fa-file-pdf"></i> Rujukan Fail PDF Komik Bab Ini</a>` : ''}
+                `;
+                this.openModal('modalComicReader');
+            },
+
+            openCertificateModal() {
+                if (!this.currentStudent) return;
+                document.getElementById('certStudentName').textContent = this.currentStudent.name;
+                document.getElementById('certStudentMatrix').textContent = this.currentStudent.matrix;
+                document.getElementById('certRank').textContent = getRankByXP(this.currentStudent.xp || 0);
+                document.getElementById('certXP').textContent = this.currentStudent.xp || 0;
+                document.getElementById('certDate').textContent = new Date().toLocaleDateString('ms-MY', { day: '2-digit', month: 'long', year: 'numeric' });
+                this.openModal('modalCertificate');
+            },
+
+            openLecturerPinModal() {
+                document.getElementById('inputLecturerPin').value = '';
+                document.getElementById('pinErrorMsg').classList.add('hidden');
+                this.openModal('modalLecturerPin');
+            },
+
+            verifyLecturerPin() {
+                const pin = document.getElementById('inputLecturerPin').value.trim();
+                if (pin.toUpperCase() === 'SFC11603' || pin === '1234' || pin === this.classSettings.pin) {
+                    this.closeModal('modalLecturerPin');
+                    this.navigate('lecturer');
+                } else {
+                    document.getElementById('pinErrorMsg').classList.remove('hidden');
+                }
+            },
+
+            populateLecturerSelects() {
+                const charSel = document.getElementById('selectAvatarChar');
+                if (charSel) charSel.innerHTML = Object.values(CHARACTERS).map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+                const modSel = document.getElementById('selectComicModule');
+                if (modSel) { modSel.innerHTML = MODULES.map(m => `<option value="${m.id}">${m.code}: ${m.title}</option>`).join(''); this.loadComicUrlField(); }
+                const sheetInput = document.getElementById('inputGoogleSheetUrl');
+                if (sheetInput) sheetInput.value = this.classSettings.googleSheetUrl || '';
+            },
+
+            setLecturerFilter(mode) {
+                this.lecturerFilter = mode;
+                ['all', 'completed', 'high_err'].forEach(k => {
+                    const btn = document.getElementById(`flt_${k}`);
+                    if (btn) btn.className = `px-3 py-1 rounded-xl text-xs font-bold ${k === mode ? 'bg-cyan-400 text-slate-950' : 'bg-slate-800 text-slate-300 border border-slate-700'}`;
+                });
+                this.renderLecturerDashboard();
+            },
+
+            renderLecturerDashboard() {
+                const search = (document.getElementById('searchStudentInput')?.value || '').toLowerCase();
+                const allList = Object.values(this.allStudentsMap);
+                const filtered = allList.filter(s => {
+                    const matchSearch = s.name.toLowerCase().includes(search) || s.matrix.toLowerCase().includes(search);
+                    if (!matchSearch) return false;
+                    if (this.lecturerFilter === 'high_err') return (s.errors || 0) >= 5;
+                    if (this.lecturerFilter === 'completed') return (s.completedModules || []).length >= MODULES.length || (s.completedModules || []).includes('CH10') || (s.xp || 0) >= 1800;
+                    return true;
+                }).sort((a, b) => (b.xp || 0) - (a.xp || 0));
+
+                const total = allList.length;
+                const avgXP = total ? Math.round(allList.reduce((acc, s) => acc + (s.xp || 0), 0) / total) : 0;
+                const avgComp = total ? Math.round((allList.reduce((acc, s) => acc + ((s.completedModules || []).length / MODULES.length), 0) / total) * 100) : 0;
+                const totalErr = allList.reduce((acc, s) => acc + (s.errors || 0), 0);
+
+                document.getElementById('statTotalStudents').textContent = total;
+                document.getElementById('statAvgXP').textContent = `${avgXP} XP`;
+                document.getElementById('statCompletionRate').textContent = `${avgComp}%`;
+                document.getElementById('statHardestTopic').textContent = totalErr > 10 ? 'WHERE / HAVING / Subquery' : 'Subquery & JOIN';
+
+                const barsEl = document.getElementById('lecturerXPChartBars');
+                if (barsEl) {
+                    barsEl.innerHTML = filtered.length ? filtered.map(s => {
+                        const pct = Math.min(100, Math.round(((s.xp || 0) / 2000) * 100));
+                        const modCount = (s.completedModules || []).length;
+                        return `<div class="space-y-1">
+                            <div class="flex justify-between text-xs">
+                                <span class="font-bold text-white">${this.escapeHTML(s.name)} <span class="font-mono text-slate-400">(${this.escapeHTML(s.matrix)})</span> • <span class="text-amber-300">${this.escapeHTML(getRankByXP(s.xp || 0))}</span></span>
+                                <span class="font-mono text-cyber-neon font-bold">${s.xp || 0} XP (${modCount}/${MODULES.length} Modul)</span>
+                            </div>
+                            <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                                <div class="h-full rounded-full bg-gradient-to-r from-cyan-400 to-purple-500" style="width:${pct}%"></div>
+                            </div>
+                        </div>`;
+                    }).join('') : `<div class="text-xs text-slate-500">Tiada data untuk dipaparkan.</div>`;
+                }
+
+                const tbody = document.getElementById('lecturerStudentsTbody');
+                tbody.innerHTML = filtered.length ? filtered.map(s => `
+                    <tr class="hover:bg-slate-900/70">
+                        <td class="p-3"><div class="font-bold text-white">${this.escapeHTML(s.name)}</div><div class="font-mono text-[11px] text-cyan-300">${this.escapeHTML(s.matrix)}</div></td>
+                        <td class="p-3 text-amber-300 font-semibold">${this.escapeHTML(getRankByXP(s.xp || 0))}</td>
+                        <td class="p-3 font-mono font-bold text-cyber-neon">${s.xp || 0}</td>
+                        <td class="p-3 font-bold text-white">${(s.completedModules || []).length} / ${MODULES.length}</td>
+                        <td class="p-3 font-mono"><span class="text-slate-300">${s.attempts || 0}</span> / <span class="text-rose-400 font-bold">${s.errors || 0}</span></td>
+                        <td class="p-3 max-w-[180px]"><div class="font-mono text-[11px] text-slate-300 truncate">${this.escapeHTML(s.lastQuery || '-')}</div></td>
+                        <td class="p-3 text-[11px] text-slate-400 whitespace-nowrap">${this.escapeHTML(s.lastActive || '-')}</td>
+                    </tr>
+                `).join('') : `<tr><td colspan="7" class="p-6 text-center text-slate-500">Tiada rekod pelajar ditemui.</td></tr>`;
+
+                document.getElementById('chkUnlockAll').checked = !!this.classSettings.unlockAll;
+                document.getElementById('lecturerModuleToggles').innerHTML = MODULES.map((m, idx) => {
+                    const checked = idx === 0 || this.classSettings.unlockAll || (this.classSettings.unlockedModules || []).includes(m.id);
+                    return `<label class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-900/70 border border-slate-800/80 text-xs"><span class="truncate pr-2"><strong class="text-cyan-300">${m.code}:</strong> ${m.title}</span><input type="checkbox" ${checked ? 'checked' : ''} ${idx === 0 || this.classSettings.unlockAll ? 'disabled' : ''} onchange="app.toggleSingleModuleUnlock('${m.id}', this.checked)" class="accent-cyan-400"></label>`;
+                }).join('');
+            },
+
+            async saveGoogleSheetUrl() {
+                this.classSettings.googleSheetUrl = document.getElementById('inputGoogleSheetUrl').value.trim();
+                await this.syncClassSettings();
+                const st = document.getElementById('sheetSyncStatus');
+                if (st) st.textContent = this.classSettings.googleSheetUrl ? 'URL Google Sheets disimpan!' : 'URL Google Sheets dikosongkan.';
+            },
+
+            async pullFromGoogleSheets() {
+                const url = this.classSettings.googleSheetUrl;
+                const st = document.getElementById('sheetSyncStatus');
+                if (!url) { if (st) st.textContent = 'Sila masukkan URL Web App Google Sheets dahulu.'; return; }
+                try {
+                    const res = await fetch(url);
+                    const data = await res.json();
+                    if (Array.isArray(data.students)) {
+                        data.students.forEach(s => { if (s.matrix) this.allStudentsMap[s.matrix] = s; });
+                        this.saveLocalStudents();
+                        this.renderLecturerDashboard();
+                        if (st) st.textContent = `${data.students.length} rekod berjaya dimuat semula daripada Google Sheets.`;
+                    }
+                } catch (e) {
+                    if (st) st.textContent = 'Gagal menarik data (semak akses "Anyone" pada Apps Script).';
+                }
+            },
+
+            async toggleUnlockAllModules(checked) {
+                this.classSettings.unlockAll = checked;
+                await this.syncClassSettings();
+                this.renderLecturerDashboard();
+            },
+
+            async toggleSingleModuleUnlock(modId, checked) {
+                const set = new Set(this.classSettings.unlockedModules || ['CH01']);
+                if (checked) set.add(modId); else set.delete(modId);
+                this.classSettings.unlockedModules = Array.from(set);
+                await this.syncClassSettings();
+            },
+
+            async clearDemoStudents() {
+                for (const k of Object.keys(this.allStudentsMap)) {
+                    if (this.allStudentsMap[k].isDemo) delete this.allStudentsMap[k];
+                }
+                this.saveLocalStudents();
+                this.renderLecturerDashboard();
+            },
+
+            exportStudentsCSV() {
+                const rows = [['No_Pendaftaran', 'Nama_Pelajar', 'Pangkat', 'Skor_XP', 'Modul_Selesai', 'Jumlah_Percubaan', 'Jumlah_Ralat', 'Query_Terakhir', 'Masa_Aktif']];
+                Object.values(this.allStudentsMap).forEach(s => {
+                    rows.push([s.matrix, `"${String(s.name).replace(/"/g, '""')}"`, `"${getRankByXP(s.xp || 0)}"`, s.xp || 0, (s.completedModules || []).length, s.attempts || 0, s.errors || 0, `"${String(s.lastQuery || '').replace(/"/g, '""')}"`, `"${String(s.lastActive || '').replace(/"/g, '""')}"`]);
+                });
+                const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = `Rekod_SQL_Detective_SFC11603.csv`;
+                a.click();
+            },
+
+            handleCustomAvatarUpload(event) {
+                const file = event.target.files?.[0];
+                const charId = document.getElementById('selectAvatarChar').value;
+                if (!file || !charId) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    this.customAvatars[charId] = e.target.result;
+                    window.__SQLDET_MEMORY__.avatars = { ...this.customAvatars };
+                    try { localStorage.setItem('sqldet_custom_avatars', JSON.stringify(this.customAvatars)); } catch (err) {}
+                    this.renderLandingCharacters();
+                };
+                reader.readAsDataURL(file);
+            },
+
+            loadComicUrlField() {
+                const modId = document.getElementById('selectComicModule')?.value;
+                const input = document.getElementById('inputComicPdfUrl');
+                if (modId && input) input.value = (this.classSettings.comicUrls || {})[modId] || '';
+            },
+
+            async saveComicPdfUrl() {
+                const modId = document.getElementById('selectComicModule').value;
+                const url = document.getElementById('inputComicPdfUrl').value.trim();
+                this.classSettings.comicUrls = this.classSettings.comicUrls || {};
+                this.classSettings.comicUrls[modId] = url;
+                await this.syncClassSettings();
+            },
+
+            escapeHTML(str) {
+                return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+            }
+        };
+
+        window.app = app;
+        window.addEventListener('DOMContentLoaded', () => app.init());
+    </script>
+</body>
+</html>
